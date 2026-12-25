@@ -1,0 +1,50 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  padding-top: 15px;
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+}
+
+:host::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url('/assets/backgrounds/doc.png');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  opacity: 0.75;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.dashboard-container {
+  display: flex;
+  align-items: flex-start;
+  gap: 30px;
+  min-height: 100vh;
+  background: transparent;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 30px 20px 0;
+  margin-left: 0;
+  background: transparent;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 30px 20px 0;
+  margin-left: 10px;
+  
+}
+
+app-sidebar {
+  margin-top: 100px;
+}

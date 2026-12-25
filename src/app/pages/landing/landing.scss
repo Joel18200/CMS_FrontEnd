@@ -1,0 +1,110 @@
+.hero {
+    min-height: 100vh;
+    background-image: url('/assets/backgrounds/hero1.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    padding: 25px 7%;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo img {
+    width: 300px;
+}
+
+.get-started-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    background: #078c9b;
+    color: white;
+    text-decoration: none;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 35px;
+
+    transform: translateY(-60px);
+
+    img {
+        width: 35px;
+        height: 35px;
+        object-fit: contain;
+    }
+
+    &:hover {
+        background: #056d79;
+        color: white;
+    }
+}
+
+.hero-content {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+}
+
+.hero-text {
+    max-width: 650px;
+
+    .subtitle {
+        color: #078c9b;
+        font-weight: lighter;
+        letter-spacing: 8px;
+        font-size: 25px;
+        margin-bottom: 100px;
+    }
+
+    h1 {
+        font-size: 80px;
+        font-weight: 700;
+        color: #173449;
+        line-height: 1.15;
+        margin: 1px 0;
+        transform: translateY(-80px);
+    }
+.letter {
+    color: #078c9b;
+    font-weight: bolder;
+}
+    .description {
+        color: #526675;
+        font-size: 20px;
+        line-height: 1.8;
+        margin-bottom: 30px;
+        transform: translateY(-60px);
+
+    }
+}
+
+.description-bold {
+    font-weight: bold;
+    color: black !important;
+}
+
+// Animation button
+
+.get-started-btn {
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+
+    &:hover {
+        background: #056d79;
+        box-shadow: 0 8px 20px rgba(7, 140, 155, 0.3);
+    }
+
+    img {
+        transition: transform 0.3s ease;
+    }
+
+    &:hover img {
+        transform: translateX(8px);
+    }
+}

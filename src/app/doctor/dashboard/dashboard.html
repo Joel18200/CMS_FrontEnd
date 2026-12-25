@@ -1,0 +1,99 @@
+
+<div class="doctor-dashboard">
+
+  <!-- Welcome Section -->
+  <div class="welcome-section">
+    <div>
+      <p class="welcome-label">DOCTOR PORTAL</p>
+      <h1>Welcome back, Doctor 👋</h1>
+      <p class="welcome-description">
+        Here's an overview of your clinical activities.
+      </p>
+    </div>
+
+    <div class="date-display">
+      <i class="fa-regular fa-calendar"></i>
+      {{ today | date:'EEEE, dd MMMM yyyy' }}
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <section class="stats-grid">
+
+    @for (stat of stats; track stat.title) {
+      <div class="stat-card">
+
+        <div class="stat-top">
+          <div class="stat-icon" [ngClass]="stat.color">
+            <i class="fa-solid" [ngClass]="stat.icon"></i>
+          </div>
+        </div>
+
+        <h2>{{ stat.value }}</h2>
+        <p class="stat-title">{{ stat.title }}</p>
+        <span class="stat-description">{{ stat.description }}</span>
+
+      </div>
+    }
+
+  </section>
+
+  <!-- Main Dashboard Content -->
+  <div class="dashboard-content">
+
+    <!-- Appointments -->
+    <section class="content-card appointments-card">
+
+      <div class="section-heading">
+        <div>
+          <h3>Today's Appointments</h3>
+          <p>Your scheduled patient appointments</p>
+        </div>
+
+        <a routerLink="/doctor/appointments">View all</a>
+      </div>
+
+      <div class="empty-state">
+        <i class="fa-regular fa-calendar-xmark"></i>
+        <h4>No appointment data yet</h4>
+        <p>Appointment information will appear here once connected to the server.</p>
+      </div>
+
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="content-card quick-actions-card">
+
+      <div class="section-heading">
+        <div>
+          <h3>Quick Actions</h3>
+          <p>Frequently used sections</p>
+        </div>
+      </div>
+
+      <div class="quick-actions-list">
+
+        @for (action of quickActions; track action.title) {
+          <a [routerLink]="action.route" class="quick-action">
+
+            <div class="action-icon">
+              <i class="fa-solid" [ngClass]="action.icon"></i>
+            </div>
+
+            <div class="action-details">
+              <h4>{{ action.title }}</h4>
+              <p>{{ action.description }}</p>
+            </div>
+
+            <i class="fa-solid fa-chevron-right arrow-icon"></i>
+
+          </a>
+        }
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

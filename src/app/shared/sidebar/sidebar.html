@@ -1,0 +1,16 @@
+<aside class="sidebar">
+  <nav class="sidebar-menu">
+    @for (item of menuItems; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="menu-item">
+
+        <i [class]="'fa ' + item.icon"></i>
+        <span>{{ item.name }}</span>
+
+      </a>
+    }
+  </nav>
+</aside>

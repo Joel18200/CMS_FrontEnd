@@ -1,1 +1,28 @@
-/* You can add global styles to this file, and also import other style files */
+@font-face {
+    font-family: 'Uber';
+    src: url('assets/fonts/UberMoveMedium.otf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Uber';
+    src: url('assets/fonts/UberMoveBold.otf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+* {
+    font-family: 'Uber', sans-serif;
+}
+
+body {
+    margin: 0;
+    font-weight: 500;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}

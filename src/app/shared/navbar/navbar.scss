@@ -1,0 +1,141 @@
+.navbar {
+    width: 1000px;
+    height: 70px;
+    margin: 0px auto;
+    padding: 0 25px;
+    background-color: #056f7b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #ffffff;
+    box-sizing: border-box;
+    border-radius: 50px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.10);
+    gap: 10px;
+
+}
+
+.navbar-left-capsule {
+    width: 80px;
+    height: 50px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50px;
+}
+
+.title {
+    margin-right:420px;
+    font-size: 30px;
+    letter-spacing: 8px;
+    font-weight: 400;
+}
+
+/* Brand */
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.logo-nav {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    margin-left: 5px;
+}
+
+.brand-info h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.brand-info span {
+    font-size: 11px;
+    color: #cbd5e1;
+}
+
+/* Right Section */
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+/* User Profile */
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-right: 10px;
+}
+
+.user-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background-color: #dbeafe;
+    color: #078c9b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.user-info h4 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.user-info span {
+    font-size: 15px;
+    color: #cbd5e1;
+    margin-left: 20px;
+}
+
+
+.logout-btn {
+    background: rgb(255, 255, 255);
+    border: 1px solid #64748b;
+    color: #056f7b;
+    padding: 8px 22px;
+    border-radius: 50px;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+.logout-btn:hover {
+    background-color: transparent;
+    color: white;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    .navbar {
+        padding: 0 12px;
+    }
+
+    .brand-info span,
+    .user-info {
+        display: none;
+    }
+
+    .navbar-right {
+        gap: 12px;
+    }
+}

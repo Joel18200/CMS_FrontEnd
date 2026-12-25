@@ -1,0 +1,84 @@
+<section class="hero">
+
+    <nav class="navbar">
+        <div class="logo">
+            <img src="assets/images/logo1.png" alt="">
+        </div>
+    </nav>
+
+    <div class="hero-content">
+        <div class="hero-text">
+            <p class="subtitle"><span class="letter">C</span>LINIC <span class="letter">M</span>ANAGEMENT <span class="letter">S</span>YSTEM</p>
+
+            <div class="login-container">
+
+    <h2><span class="letter">W</span>elcome <span class="letter">B</span>ack!</h2>
+    <p class="login-description">Sign in to continue to your account.</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onLogin()" autocomplete="off">
+
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                formControlName="username"
+                autocomplete="off"
+                placeholder="Enter your username"
+                [class.invalid-field]="loginForm.get('username')?.touched &&
+                    loginForm.get('username')?.invalid">
+            <div class="validation-error" 
+            *ngIf="loginForm.get('username')?.touched &&
+            loginForm.get('username')?.hasError('required')">
+    *Username is required!
+</div>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input
+                        [type]="showPassword ? 'text' : 'password'"
+                        id="password"
+                        name="password"
+                        formControlName="password"
+                        autocomplete="new-password"
+                        placeholder="Enter your password">
+
+                    <i
+                        class="fa"
+                        [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"
+                        (click)="showPassword = !showPassword">
+                    </i>
+
+                </div>
+                <div class="validation-error" 
+                *ngIf="loginForm.get('password')?.touched &&
+                            loginForm.get('password')?.hasError('required')">
+                    *Password is required!
+                </div>
+
+                <div class="validation-error" 
+                *ngIf="loginForm.get('password')?.touched &&
+                            loginForm.get('password')?.hasError('minlength')">
+                    *Password must contain at least 6 characters!
+                </div>
+        </div>
+        <div class="validation-error" *ngIf="errorMessage">
+                {{ errorMessage }}
+        </div>
+        <button
+            type="submit"
+            class="login-submit-btn"
+            [disabled]="loading">
+            {{ loading ? 'Signing In...' : 'Sign In' }}
+        </button>
+
+    </form>
+
+</div>
+        </div>
+    </div>
+
+</section>

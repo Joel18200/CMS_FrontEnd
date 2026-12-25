@@ -1,0 +1,36 @@
+<nav class="navbar">
+
+    <!-- Brand -->
+    <div class="navbar-brand">
+        <div class="navbar-left-capsule">
+    <div class="menu-btn">
+                <div class="logo">
+            <img class="logo-nav" src="assets/images/favicon.webp" alt="Logo">
+        </div>
+    </div>
+</div>
+
+    </div>
+<span class="title">CMS</span>
+    <!-- Right Section -->
+    <div class="navbar-right">
+
+        <!-- User Profile -->
+        <div class="user-profile">
+            <div class="user-avatar">
+                {{ userName.charAt(0) }}
+            </div>
+
+            <div class="user-info">
+                <h4>{{ userName }}</h4>
+                <span>{{ userRole }}</span>
+            </div>
+        </div>
+            <button class="logout-btn" type="button" (click)="logout()">
+                <i class="fa fa-sign-out"></i>
+                Logout
+            </button>
+
+    </div>
+
+</nav>
