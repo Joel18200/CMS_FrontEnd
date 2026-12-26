@@ -1,1 +1,121 @@
-<p>appointments works!</p>
+<div class="appointments-page">
+
+    <div class="page-header">
+        <div>
+            <h2>Appointments</h2>
+            <p>View and manage your patient appointments.</p>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="search-section">
+
+        <div class="search-field">
+            <label>Patient Name</label>
+            <input type="text" [(ngModel)]="searchName" placeholder="Search patient name...">
+        </div>
+
+        <div class="search-field">
+            <label>Appointment Date</label>
+            <input type="date" [(ngModel)]="searchDate">
+        </div>
+                        <div class="search-field">
+            <label>Appointment Status</label>
+
+            <select [(ngModel)]="selectedStatus">
+                <option *ngFor="let status of statusOptions"
+                        [value]="status.value">
+                {{ status.label }}
+                </option>
+            </select>
+            </div>
+        <button class="search-btn" (click)="searchAppointments()">
+            <i class="fa fa-search"></i>
+            Search
+        </button>
+
+        <button class="reset-btn" (click)="resetSearch()">
+            Reset
+        </button>
+
+    </div>
+
+    <div class="appointments-card">
+
+        <div class="table-header">
+            <h3>All Appointments</h3>
+            <span>{{ appointments.length }} appointments</span>
+        </div>
+
+        <div *ngIf="loading" class="message">
+            Loading appointments...
+        </div>
+
+        <div *ngIf="error" class="message error">
+            Unable to load appointments. Please try again.
+        </div>
+
+        <div *ngIf="!loading && !error && appointments.length === 0" class="message">
+            No appointments found.
+        </div>
+
+        <div class="table-wrapper" *ngIf="!loading && !error && appointments.length > 0">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Booking Type</th>
+                        <th>Status</th>
+                        <th>Token</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr *ngFor="let appointment of appointments">
+
+                        <td>#{{ appointment.id }}</td>
+
+                        <td>
+                            <strong>{{ appointment.patient_name }}</strong>
+                            <small>{{ appointment.patient_number }}</small>
+                        </td>
+
+                        <td>
+                            {{ appointment.appointment_date | date:'dd MMM yyyy' }}
+                        </td>
+
+                        <td>
+                            {{ appointment.appointment_time }}
+                        </td>
+
+                        <td>
+                            {{ appointment.booking_type_display }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge" [ngClass]="appointment.status.toLowerCase()">
+                                {{ appointment.status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span *ngIf="appointment.token_number">
+                                {{ appointment.token }} ({{ appointment.token_number }})
+                            </span>
+
+                            <span *ngIf="!appointment.token_number">—</span>
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

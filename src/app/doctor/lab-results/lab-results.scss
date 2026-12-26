@@ -1,0 +1,312 @@
+
+.results-page {
+  padding: 25px;
+  color: #263238;
+}
+
+.page-header {
+  margin-bottom: 25px;
+
+  h2 {
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  p {
+    color: #84909c;
+    margin: 0;
+    font-size: 14px;
+  }
+}
+
+.summary-card {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+
+  > div {
+    background: #fff;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #edf0f2;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  span {
+    color: #84909c;
+    font-size: 13px;
+  }
+
+  h3 {
+    margin: 12px 0 0;
+    font-size: 27px;
+    color: #2878c7;
+  }
+}
+
+.table-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  border: 1px solid #edf0f2;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h3 {
+    font-size: 18px;
+    font-weight: 650;
+    margin: 0 0 20px;
+  }
+
+  span {
+    font-size: 12px;
+    color: #84909c;
+  }
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+
+  th {
+    text-align: left;
+    padding: 13px 12px;
+    background: #f7f9fb;
+    color: #64727d;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf0f2;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background: #fafcfd;
+  }
+
+  td strong {
+    display: block;
+    font-weight: 600;
+  }
+
+  td small {
+    display: block;
+    color: #84909c;
+    margin-top: 4px;
+  }
+}
+
+.review-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+
+  &.pending {
+    background: #fff2df;
+    color: #bd7412;
+  }
+
+  &.reviewed {
+    background: #e8f5ed;
+    color: #23834c;
+  }
+}
+
+.btn-view,
+.btn-primary,
+.btn-secondary {
+  border: none;
+  border-radius: 7px;
+  padding: 9px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-view {
+  background: #e8f2fc;
+  color: #2878c7;
+
+  &:hover {
+    background: #d5e8fa;
+  }
+}
+
+.btn-primary {
+  background: #2878c7;
+  color: #fff;
+
+  &:hover {
+    background: #1d65ad;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-secondary {
+  background: #edf1f4;
+  color: #45545f;
+
+  &:hover {
+    background: #dfe5e9;
+  }
+}
+
+.loading-message,
+.empty-message {
+  text-align: center;
+  padding: 25px;
+  color: #84909c;
+  font-size: 13px;
+}
+
+.error-message {
+  color: #c0392b;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+.success-message {
+  color: #23834c;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 30, 40, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: #fff;
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 12px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #edf0f2;
+
+  h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 26px;
+  color: #84909c;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 20px 24px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f2f4;
+  font-size: 13px;
+
+  span {
+    color: #84909c;
+  }
+
+  strong {
+    text-align: right;
+    color: #263238;
+    font-weight: 600;
+  }
+}
+
+.result-value-card {
+  background: #f3f8fd;
+  border-radius: 9px;
+  padding: 18px;
+  margin: 20px 0;
+
+  span {
+    color: #64727d;
+    font-size: 12px;
+  }
+
+  h2 {
+    color: #2878c7;
+    margin: 10px 0 0;
+    font-size: 25px;
+  }
+}
+
+.review-btn {
+  margin-top: 20px;
+  width: 100%;
+}
+
+.reviewed-message {
+  color: #23834c;
+  font-size: 13px;
+  margin-top: 20px;
+}
+
+.modal-footer {
+  padding: 15px 24px;
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid #edf0f2;
+}
+
+@media (max-width: 650px) {
+  .results-page {
+    padding: 15px;
+  }
+
+  .summary-card {
+    grid-template-columns: 1fr;
+  }
+
+  .table-card {
+    padding: 17px;
+  }
+}

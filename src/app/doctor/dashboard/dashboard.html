@@ -23,15 +23,8 @@
     @for (stat of stats; track stat.title) {
       <div class="stat-card">
 
-        <div class="stat-top">
-          <div class="stat-icon" [ngClass]="stat.color">
-            <i class="fa-solid" [ngClass]="stat.icon"></i>
-          </div>
-        </div>
-
         <h2>{{ stat.value }}</h2>
         <p class="stat-title">{{ stat.title }}</p>
-        <span class="stat-description">{{ stat.description }}</span>
 
       </div>
     }
@@ -53,11 +46,42 @@
         <a routerLink="/doctor/appointments">View all</a>
       </div>
 
-      <div class="empty-state">
-        <i class="fa-regular fa-calendar-xmark"></i>
-        <h4>No appointment data yet</h4>
-        <p>Appointment information will appear here once connected to the server.</p>
-      </div>
+      @if (appointmentsLoading) {
+        <div class="empty-state">
+          <p>Loading appointments...</p>
+        </div>
+      }
+      @else if (appointmentsError) {
+        <div class="empty-state">
+          <h4>Unable to load appointments</h4>
+          <p>Please try again later.</p>
+        </div>
+      }
+      @else if (appointments.length === 0) {
+        <div class="empty-state">
+          <i class="fa-regular fa-calendar-xmark"></i>
+          <h4>No appointments today</h4>
+          <p>No checked-in appointments were found for today.</p>
+        </div>
+      }
+      @else {
+        <div class="appointments-list">
+          @for (appointment of appointments; track appointment.id) {
+            <div class="appointment-item">
+              <div>
+                <h4>{{ appointment.patient_name }}</h4>
+                <p>{{ appointment.patient_number }}</p>
+              </div>
+
+              <div class="appointment-time">
+                {{ appointment.appointment_time }}
+              </div>
+
+              <span>{{ appointment.status_display }}</span>
+            </div>
+          }
+        </div>
+      }
 
     </section>
 

@@ -1,0 +1,318 @@
+
+.surgery-page {
+  padding: 25px;
+  color: #263238;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+
+  h2 {
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  p {
+    color: #84909c;
+    margin: 0;
+    font-size: 14px;
+  }
+}
+
+.form-card,
+.table-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 25px;
+  border: 1px solid #edf0f2;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.form-card h3,
+.table-header h3 {
+  font-size: 18px;
+  font-weight: 650;
+  margin: 0 0 22px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin-bottom: 18px;
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #45545f;
+  }
+
+  input,
+  select {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #dce2e7;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    background: #fff;
+    color: #263238;
+    transition: border-color 0.2s;
+
+    &:focus {
+      border-color: #2878c7;
+      box-shadow: 0 0 0 3px rgba(40, 120, 199, 0.1);
+    }
+  }
+}
+
+.form-row {
+  display: flex;
+  gap: 20px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-view {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-primary {
+  background: #2878c7;
+  color: white;
+
+  &:hover {
+    background: #1d65ad;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-secondary {
+  background: #edf1f4;
+  color: #45545f;
+
+  &:hover {
+    background: #dfe5e9;
+  }
+}
+
+.btn-view {
+  background: #e8f2fc;
+  color: #2878c7;
+  padding: 7px 14px;
+
+  &:hover {
+    background: #d5e8fa;
+  }
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h3 {
+    margin-bottom: 18px;
+  }
+
+  span {
+    font-size: 12px;
+    color: #84909c;
+  }
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+
+  th {
+    text-align: left;
+    padding: 13px 12px;
+    background: #f7f9fb;
+    color: #64727d;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf0f2;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background: #fafcfd;
+  }
+
+  td strong {
+    display: block;
+    font-weight: 600;
+  }
+
+  td small {
+    display: block;
+    color: #84909c;
+    margin-top: 4px;
+  }
+}
+
+.urgency-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+
+  &.routine {
+    background: #e8f5ed;
+    color: #23834c;
+  }
+
+  &.urgent {
+    background: #fff2df;
+    color: #bd7412;
+  }
+
+  &.emergency {
+    background: #fde8e8;
+    color: #c0392b;
+  }
+}
+
+.loading-message,
+.empty-message {
+  text-align: center;
+  padding: 25px;
+  color: #84909c;
+  font-size: 13px;
+}
+
+.error-message {
+  color: #c0392b;
+  font-size: 13px;
+  margin-top: 15px;
+}
+
+.success-message {
+  color: #23834c;
+  font-size: 13px;
+  margin-top: 15px;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 30, 40, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: #fff;
+  width: 100%;
+  max-width: 550px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #edf0f2;
+
+  h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 26px;
+  color: #84909c;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 20px 24px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f2f4;
+  font-size: 13px;
+
+  span {
+    color: #84909c;
+  }
+
+  strong {
+    text-align: right;
+    color: #263238;
+    font-weight: 600;
+  }
+}
+
+.modal-footer {
+  padding: 15px 24px;
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid #edf0f2;
+}
+
+@media (max-width: 650px) {
+  .surgery-page {
+    padding: 15px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .form-card,
+  .table-card {
+    padding: 17px;
+  }
+}

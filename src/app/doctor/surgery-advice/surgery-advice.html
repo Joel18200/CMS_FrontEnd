@@ -1,1 +1,238 @@
-<p>surgery-advice works!</p>
+
+<div class="surgery-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Surgery Advice</h2>
+      <p>Recommend and manage surgical procedures for patients.</p>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h3>Add Surgery Advice</h3>
+
+    <form (ngSubmit)="saveAdvice()">
+
+      <div class="form-group">
+        <label for="consultation">Consultation</label>
+        <select
+          id="consultation"
+          name="consultation"
+          [(ngModel)]="selectedConsultation"
+          required
+        >
+          <option value="">Select consultation</option>
+
+          <option
+            *ngFor="let consultation of consultations"
+            [value]="consultation.id"
+          >
+            Consultation #{{ consultation.id }}
+            - {{ consultation.diagnosis || 'No diagnosis' }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="procedureName">Procedure Name</label>
+        <input
+          id="procedureName"
+          type="text"
+          name="procedureName"
+          [(ngModel)]="procedureName"
+          placeholder="Enter recommended procedure"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+
+        <div class="form-group">
+          <label for="urgency">Urgency</label>
+          <select
+            id="urgency"
+            name="urgency"
+            [(ngModel)]="urgency"
+            required
+          >
+            <option value="ROUTINE">Routine</option>
+            <option value="URGENT">Urgent</option>
+            <option value="EMERGENCY">Emergency</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="suggestedDate">Suggested Date</label>
+          <input
+            id="suggestedDate"
+            type="date"
+            name="suggestedDate"
+            [(ngModel)]="suggestedDate"
+          />
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="resetForm()"
+        >
+          Clear
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="saving"
+        >
+          {{ saving ? 'Saving...' : 'Save Surgery Advice' }}
+        </button>
+      </div>
+
+    </form>
+
+    <p class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <p class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </p>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h3>Existing Surgery Advice</h3>
+      <span>{{ surgeryAdvices.length }} records</span>
+    </div>
+
+    <div *ngIf="loading" class="loading-message">
+      Loading surgery advice...
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Patient</th>
+            <th>Procedure</th>
+            <th>Urgency</th>
+            <th>Suggested Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let advice of surgeryAdvices">
+            <td>#{{ advice.id }}</td>
+
+            <td>
+              <strong>{{ advice.patient_name }}</strong>
+              <small>{{ advice.patient_number }}</small>
+            </td>
+
+            <td>{{ advice.procedure_name }}</td>
+
+            <td>
+              <span
+                class="urgency-badge"
+                [ngClass]="advice.urgency?.toLowerCase()"
+              >
+                {{ advice.urgency_display || advice.urgency }}
+              </span>
+            </td>
+
+            <td>
+              {{ advice.suggested_date || 'Not specified' }}
+            </td>
+
+            <td>
+              <button
+                class="btn-view"
+                type="button"
+                (click)="viewAdvice(advice.id)"
+              >
+                View
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="surgeryAdvices.length === 0">
+            <td colspan="6" class="empty-message">
+              No surgery advice records found.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Advice Details Modal -->
+<div
+  class="modal-overlay"
+  *ngIf="selectedAdvice"
+  (click)="closeModal()"
+>
+  <div class="modal-content" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h3>Surgery Advice Details</h3>
+      <button type="button" class="close-btn" (click)="closeModal()">
+        &times;
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="detail-row">
+        <span>Advice ID</span>
+        <strong>#{{ selectedAdvice.id }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Consultation ID</span>
+        <strong>#{{ selectedAdvice.consultation }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Patient</span>
+        <strong>{{ selectedAdvice.patient_name }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Diagnosis</span>
+        <strong>{{ selectedAdvice.diagnosis }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Procedure</span>
+        <strong>{{ selectedAdvice.procedure_name }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Urgency</span>
+        <strong>
+          {{ selectedAdvice.urgency_display || selectedAdvice.urgency }}
+        </strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Suggested Date</span>
+        <strong>
+          {{ selectedAdvice.suggested_date || 'Not specified' }}
+        </strong>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" (click)="closeModal()">
+        Close
+      </button>
+    </div>
+
+  </div>
+</div>

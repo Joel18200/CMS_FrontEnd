@@ -1,1 +1,206 @@
-<p>clinical-notes works!</p>
+
+<div class="clinical-notes-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Clinical Notes</h2>
+      <p>Record and manage patient clinical notes.</p>
+    </div>
+
+    <button class="add-btn" (click)="showForm = !showForm">
+      + Add Clinical Note
+    </button>
+  </div>
+
+  <!-- Create Note Form -->
+  <div class="note-form" *ngIf="showForm">
+
+    <h3>New Clinical Note</h3>
+
+    <label>Select Consultation</label>
+
+    <select [(ngModel)]="noteForm.consultation">
+      <option value="">Select Consultation</option>
+
+      <option
+        *ngFor="let c of consultations"
+        [value]="c.id">
+
+        Consultation #{{ c.id }} - {{ c.diagnosis }}
+
+      </option>
+    </select>
+
+    <label>Clinical Note</label>
+
+    <textarea
+      [(ngModel)]="noteForm.note"
+      rows="7"
+      placeholder="Enter clinical observations, symptoms, examination findings and other relevant details...">
+    </textarea>
+
+    <div class="form-actions">
+
+      <button
+        class="cancel-btn"
+        (click)="resetForm()">
+        Cancel
+      </button>
+
+      <button
+        class="add-btn"
+        [disabled]="saving"
+        (click)="createNote()">
+
+        {{ saving ? 'Saving...' : 'Save Clinical Note' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="message">
+    Loading clinical notes...
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="message error">
+    Unable to load clinical notes.
+  </div>
+
+  <!-- Notes Table -->
+  <div
+    class="table-container"
+    *ngIf="!loading && !error">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Patient</th>
+          <th>Consultation</th>
+          <th>Diagnosis</th>
+          <th>Created By</th>
+          <th>Created At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let n of notes">
+
+          <td>#{{ n.id }}</td>
+
+          <td>
+            <div class="patient-info">
+              <strong>{{ n.patient_name }}</strong>
+              <small>{{ n.patient_number }}</small>
+            </div>
+          </td>
+
+          <td>#{{ n.consultation }}</td>
+
+          <td>{{ n.diagnosis }}</td>
+
+          <td>{{ n.created_by_name || '—' }}</td>
+
+          <td>{{ n.created_at | date:'medium' }}</td>
+
+          <td>
+            <button
+              class="view-btn"
+              (click)="viewNote(n)">
+              View
+            </button>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="notes.length === 0">
+          <td colspan="7" class="empty">
+            No clinical notes found.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- Note Details Modal -->
+  <div
+    class="modal-overlay"
+    *ngIf="selectedNote"
+    (click)="closeDetails()">
+
+    <div
+      class="modal-content"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <div>
+          <h3>Clinical Note #{{ selectedNote.id }}</h3>
+          <p>Consultation #{{ selectedNote.consultation }}</p>
+        </div>
+
+        <button
+          class="close-btn"
+          (click)="closeDetails()">
+          &times;
+        </button>
+
+      </div>
+
+      <div class="note-details">
+
+        <div class="detail-row">
+          <label>Patient</label>
+          <strong>{{ selectedNote.patient_name }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <label>Patient Number</label>
+          <strong>{{ selectedNote.patient_number }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <label>Diagnosis</label>
+          <strong>{{ selectedNote.diagnosis }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <label>Created By</label>
+          <strong>{{ selectedNote.created_by_name || '—' }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <label>Created At</label>
+          <strong>{{ selectedNote.created_at | date:'medium' }}</strong>
+        </div>
+
+        <div class="note-content">
+          <label>Clinical Note</label>
+          <p>{{ selectedNote.note }}</p>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button
+          class="cancel-btn"
+          (click)="closeDetails()">
+          Close
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

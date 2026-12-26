@@ -1,8 +1,25 @@
+
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Dashboard {
-  
+
+  private apiUrl = 'http://127.0.0.1:8000/api/doctor';
+
+  constructor(private http: HttpClient) {}
+
+  getTodayAppointments(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/appointments/`);
+  }
+
+  getConsultations(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/consultations/`);
+  }
+    getPatients(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/patients/`);
+  }
 }

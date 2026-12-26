@@ -1,1 +1,304 @@
-<p>lab-orders works!</p>
+
+<div class="lab-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Lab Orders</h2>
+      <p>Create and monitor laboratory test orders.</p>
+    </div>
+  </div>
+
+  <!-- Create Lab Order -->
+  <div class="form-card">
+    <h3>Create Lab Order</h3>
+
+    <form (ngSubmit)="saveLabOrder()">
+
+      <div class="form-row">
+
+        <div class="form-group">
+          <label for="consultation">Consultation</label>
+
+          <select
+            id="consultation"
+            name="consultation"
+            [(ngModel)]="selectedConsultation"
+            required
+          >
+            <option value="">Select consultation</option>
+
+            <option
+              *ngFor="let consultation of consultations"
+              [value]="consultation.id"
+              [disabled]="consultation.status !== 'IN_PROGRESS'"
+            >
+              #{{ consultation.id }} -
+              {{ consultation.diagnosis || 'No diagnosis' }}
+              ({{ consultation.status }})
+            </option>
+          </select>
+
+          <small>Only in-progress consultations can receive lab orders.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="labTest">Laboratory Test</label>
+
+          <select
+            id="labTest"
+            name="labTest"
+            [(ngModel)]="selectedLabTest"
+            required
+          >
+            <option value="">Select lab test</option>
+
+            <option *ngFor="let test of labTests" [value]="test.id">
+              {{ test.name }} - ₹{{ test.price }}
+            </option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="resetForm()"
+        >
+          Clear
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="saving"
+        >
+          {{ saving ? 'Creating...' : 'Create Lab Order' }}
+        </button>
+      </div>
+
+    </form>
+
+    <p class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <p class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </p>
+  </div>
+
+  <!-- Lab Orders Table -->
+  <div class="table-card">
+
+    <div class="table-header">
+      <h3>Laboratory Orders</h3>
+      <span>{{ labOrders.length }} orders</span>
+    </div>
+
+    <div class="loading-message" *ngIf="loading">
+      Loading lab orders...
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Patient</th>
+            <th>Lab Test</th>
+            <th>Status</th>
+            <th>Ordered At</th>
+            <th>Result</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let order of labOrders">
+
+            <td>#{{ order.id }}</td>
+
+            <td>
+              <strong>{{ order.patient_name }}</strong>
+              <small>{{ order.patient_number }}</small>
+            </td>
+
+            <td>{{ order.lab_test_name }}</td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="order.status?.toLowerCase()"
+              >
+                {{ order.status }}
+              </span>
+            </td>
+
+            <td>
+              {{ order.ordered_at | date:'medium' }}
+            </td>
+
+            <td>
+              <span
+                class="result-badge"
+                [class.available]="order.result"
+              >
+                {{ order.result ? 'Available' : 'Pending' }}
+              </span>
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="btn-view"
+                (click)="viewOrder(order.id)"
+              >
+                View
+              </button>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="labOrders.length === 0">
+            <td colspan="7" class="empty-message">
+              No lab orders found.
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- Lab Order Details Modal -->
+<div
+  class="modal-overlay"
+  *ngIf="selectedOrder"
+  (click)="closeModal()"
+>
+  <div class="modal-content" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h3>Lab Order Details</h3>
+
+      <button
+        type="button"
+        class="close-btn"
+        (click)="closeModal()"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="detail-row">
+        <span>Order ID</span>
+        <strong>#{{ selectedOrder.id }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Patient</span>
+        <strong>{{ selectedOrder.patient_name }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Consultation</span>
+        <strong>#{{ selectedOrder.consultation }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Lab Test</span>
+        <strong>{{ selectedOrder.lab_test_name }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Status</span>
+        <strong>{{ selectedOrder.status }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Ordered At</span>
+        <strong>{{ selectedOrder.ordered_at | date:'medium' }}</strong>
+      </div>
+
+      <div class="result-section">
+
+        <h4>Laboratory Result</h4>
+
+        <div *ngIf="selectedOrder.result as result">
+
+          <div class="detail-row">
+            <span>Result</span>
+            <strong>{{ result.result_value }}</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>Units</span>
+            <strong>{{ result.units || '-' }}</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>Reference Range</span>
+            <strong>{{ result.reference_range || '-' }}</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>Technician Notes</span>
+            <strong>{{ result.technician_notes || '-' }}</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>Review Status</span>
+            <strong>{{ result.doctor_review_status }}</strong>
+          </div>
+
+          <div class="detail-row">
+            <span>Released At</span>
+            <strong>{{ result.released_at | date:'medium' }}</strong>
+          </div>
+
+          <button
+            type="button"
+            class="btn-primary review-btn"
+            *ngIf="result.doctor_review_status !== 'REVIEWED'"
+            [disabled]="reviewing"
+            (click)="reviewResult(selectedOrder)"
+          >
+            {{ reviewing ? 'Reviewing...' : 'Mark Result as Reviewed' }}
+          </button>
+
+          <p class="reviewed-message"
+             *ngIf="result.doctor_review_status === 'REVIEWED'">
+            <strong>Result reviewed.</strong>
+          </p>
+
+        </div>
+
+        <p class="no-result" *ngIf="!selectedOrder.result">
+          No released laboratory result is available yet.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="closeModal()"
+      >
+        Close
+      </button>
+    </div>
+
+  </div>
+</div>

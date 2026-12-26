@@ -1,1 +1,178 @@
-<p>consultations works!</p>
+<div class="consultations-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2>Consultations</h2>
+      <p>View and manage your patient consultations.</p>
+    </div>
+  </div>
+
+  <!-- Consultations Card -->
+  <div class="consultations-card">
+
+    <div class="table-header">
+      <h3>All Consultations</h3>
+      <span>{{ consultations.length }} consultations</span>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="message">
+      Loading consultations...
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="message error">
+      Unable to load consultations. Please try again.
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && !error && consultations.length === 0"
+         class="message">
+      No consultations found.
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper"
+         *ngIf="!loading && !error && consultations.length > 0">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Patient</th>
+            <th>Started At</th>
+            <th>Completed At</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let consultation of consultations">
+
+            <td>#{{ consultation.id }}</td>
+
+            <td>
+              <strong>{{ consultation.patient_name }}</strong>
+              <small>{{ consultation.patient_number }}</small>
+            </td>
+
+            <td>
+              {{ consultation.started_at | date:'dd MMM yyyy, hh:mm a' }}
+            </td>
+
+            <td>
+              {{ consultation.completed_at
+                ? (consultation.completed_at | date:'dd MMM yyyy, hh:mm a')
+                : '—' }}
+            </td>
+
+            <td>
+              <span class="status-badge"
+                    [ngClass]="consultation.status.toLowerCase()">
+                {{ consultation.status.replace('_', ' ') }}
+              </span>
+            </td>
+
+            <td>
+              <button
+                class="view-btn"
+                (click)="viewDetails(consultation)">
+                View Details
+              </button>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- Consultation Details Modal -->
+  <div
+    class="modal-overlay"
+    *ngIf="selectedConsultation || detailsLoading"
+    (click)="closeDetails()">
+
+    <div class="modal-content" (click)="$event.stopPropagation()">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div>
+          <h3>Consultation Details</h3>
+          <p>Consultation #{{ selectedConsultation?.id || '—' }}</p>
+        </div>
+
+        <button class="close-btn" (click)="closeDetails()">
+          &times;
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="detailsLoading" class="message">
+        Loading consultation details...
+      </div>
+
+      <!-- Details -->
+      <div *ngIf="!detailsLoading && selectedConsultation"
+           class="modal-body">
+
+        <div class="detail-item">
+          <label>Patient Name</label>
+          <p>{{ selectedConsultation.patient_name || '—' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Patient Number</label>
+          <p>{{ selectedConsultation.patient_number || '—' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Appointment ID</label>
+          <p>#{{ selectedConsultation.appointment_id }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Diagnosis</label>
+          <p>{{ selectedConsultation.diagnosis || 'Not provided' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Started At</label>
+          <p>
+            {{ selectedConsultation.started_at
+              | date:'dd MMM yyyy, hh:mm a' }}
+          </p>
+        </div>
+
+        <div class="detail-item">
+          <label>Completed At</label>
+          <p>
+            {{ selectedConsultation.completed_at
+              ? (selectedConsultation.completed_at | date:'dd MMM yyyy, hh:mm a')
+              : 'Not completed' }}
+          </p>
+        </div>
+
+        <div class="detail-item">
+          <label>Status</label>
+          <span class="status-badge"
+                [ngClass]="selectedConsultation.status.toLowerCase()">
+            {{ selectedConsultation.status.replace('_', ' ') }}
+          </span>
+        </div>
+        <button
+        *ngIf="selectedConsultation?.status === 'IN_PROGRESS'"
+        class="complete-btn"
+        (click)="completeConsultation()">
+        Complete Consultation
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

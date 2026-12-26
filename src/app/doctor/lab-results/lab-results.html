@@ -1,0 +1,271 @@
+
+<div class="results-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Laboratory Results</h2>
+      <p>Review released laboratory results from your patients.</p>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-card">
+
+    <div>
+      <span>Total Released Results</span>
+      <h3>{{ totalResults }}</h3>
+    </div>
+
+    <div>
+      <span>Pending Review</span>
+      <h3>{{ pendingReview }}</h3>
+    </div>
+
+    <div>
+      <span>Reviewed</span>
+      <h3>{{ reviewedResults }}</h3>
+    </div>
+
+  </div>
+
+  <!-- Results Table -->
+  <div class="table-card">
+
+    <div class="table-header">
+      <h3>Released Results</h3>
+      <span>{{ results.length }} records</span>
+    </div>
+
+    <p class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <p class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </p>
+
+    <div class="loading-message" *ngIf="loading">
+      Loading laboratory results...
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Result ID</th>
+            <th>Patient</th>
+            <th>Lab Test</th>
+            <th>Result Value</th>
+            <th>Released At</th>
+            <th>Review Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let result of results">
+
+            <td>#{{ result.id }}</td>
+
+            <td>
+              <strong>{{ result.patient_name }}</strong>
+              <small>{{ result.patient_number }}</small>
+            </td>
+
+            <td>{{ result.lab_test_name }}</td>
+
+            <td>
+              {{ result.result_value }}
+              {{ result.units }}
+            </td>
+
+            <td>
+              {{ result.released_at | date:'medium' }}
+            </td>
+
+            <td>
+              <span
+                class="review-badge"
+                [ngClass]="result.doctor_review_status?.toLowerCase()"
+              >
+                {{ result.doctor_review_status }}
+              </span>
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="btn-view"
+                (click)="viewResult(result)"
+              >
+                View
+              </button>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="results.length === 0">
+            <td colspan="7" class="empty-message">
+              No released laboratory results found.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Result Details Modal -->
+<div
+  class="modal-overlay"
+  *ngIf="selectedResult"
+  (click)="closeModal()"
+>
+
+  <div
+    class="modal-content"
+    (click)="$event.stopPropagation()"
+  >
+
+    <div class="modal-header">
+
+      <h3>Laboratory Result Details</h3>
+
+      <button
+        type="button"
+        class="close-btn"
+        (click)="closeModal()"
+      >
+        &times;
+      </button>
+
+    </div>
+
+    <div class="modal-body">
+
+      <div class="detail-row">
+        <span>Result ID</span>
+        <strong>#{{ selectedResult.id }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Lab Order ID</span>
+        <strong>#{{ selectedResult.lab_order_id }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Patient</span>
+        <strong>{{ selectedResult.patient_name }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Patient Number</span>
+        <strong>{{ selectedResult.patient_number }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Lab Test</span>
+        <strong>{{ selectedResult.lab_test_name }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Diagnosis</span>
+        <strong>{{ selectedResult.diagnosis }}</strong>
+      </div>
+
+      <div class="result-value-card">
+
+        <span>Result Value</span>
+
+        <h2>
+          {{ selectedResult.result_value }}
+          {{ selectedResult.units }}
+        </h2>
+
+      </div>
+
+      <div class="detail-row">
+        <span>Reference Range</span>
+        <strong>
+          {{ selectedResult.reference_range || '-' }}
+        </strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Technician Notes</span>
+        <strong>
+          {{ selectedResult.technician_notes || '-' }}
+        </strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Result Status</span>
+        <strong>{{ selectedResult.result_status }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Released At</span>
+        <strong>
+          {{ selectedResult.released_at | date:'medium' }}
+        </strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Review Status</span>
+        <strong>
+          {{ selectedResult.doctor_review_status }}
+        </strong>
+      </div>
+
+      <div
+        class="detail-row"
+        *ngIf="selectedResult.reviewed_at"
+      >
+        <span>Reviewed At</span>
+        <strong>
+          {{ selectedResult.reviewed_at | date:'medium' }}
+        </strong>
+      </div>
+
+      <button
+        type="button"
+        class="btn-primary review-btn"
+        *ngIf="selectedResult.doctor_review_status !== 'REVIEWED'"
+        [disabled]="reviewing"
+        (click)="reviewResult(selectedResult)"
+      >
+        {{ reviewing ? 'Reviewing...' : 'Mark as Reviewed' }}
+      </button>
+
+      <p
+        class="reviewed-message"
+        *ngIf="selectedResult.doctor_review_status === 'REVIEWED'"
+      >
+        <strong>This result has already been reviewed.</strong>
+      </p>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="closeModal()"
+      >
+        Close
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,1 +1,446 @@
-<p>patients works!</p>
+
+<div class="patients-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2>Patient History</h2>
+      <p>View your patients and their previous medical visits.</p>
+    </div>
+
+    <div class="patient-count">
+      <span>{{ patients.length }}</span>
+      <small>Total Patients</small>
+    </div>
+  </div>
+
+  <!-- Patient Directory -->
+  <div class="directory-card" *ngIf="!selectedPatient">
+
+    <div class="directory-header">
+      <div>
+        <h3>Patient Directory</h3>
+        <p>Select a patient to view their medical history.</p>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+
+      <input
+        type="text"
+        name="search"
+        [(ngModel)]="searchText"
+        (ngModelChange)="searchPatients()"
+        placeholder="Search by patient name, number or phone..."
+      />
+    </div>
+
+    <p class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <div class="loading-message" *ngIf="loadingPatients">
+      Loading patients...
+    </div>
+
+    <!-- Patient Cards -->
+    <div class="patient-grid" *ngIf="!loadingPatients">
+
+      <div
+        class="patient-card"
+        *ngFor="let patient of filteredPatients"
+        (click)="openPatientHistory(patient)"
+      >
+
+        <div class="patient-card-top">
+
+          <div class="patient-avatar">
+            {{ patient.first_name?.charAt(0) }}
+          </div>
+
+          <div class="patient-main-info">
+            <h4>{{ getFullName(patient) }}</h4>
+            <span>{{ patient.patient_number }}</span>
+          </div>
+
+          <span class="arrow-icon">›</span>
+
+        </div>
+
+        <div class="patient-info-row">
+          <span>Phone</span>
+          <strong>{{ patient.phone_number || '-' }}</strong>
+        </div>
+
+        <div class="patient-info-row">
+          <span>Gender</span>
+          <strong>{{ patient.gender || '-' }}</strong>
+        </div>
+
+        <div class="patient-card-footer">
+
+          <div>
+            <strong>{{ getTotalVisits(patient) }}</strong>
+            <span>Visits</span>
+          </div>
+
+          <div>
+            <small>Last Visit</small>
+            <strong>
+              {{ patient.last_visit ? (patient.last_visit | date:'mediumDate') : '-' }}
+            </strong>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div
+        class="empty-state"
+        *ngIf="filteredPatients.length === 0"
+      >
+        <div class="empty-icon">♙</div>
+        <h4>No patients found</h4>
+        <p>
+          {{ searchText ? 'Try another search term.' : 'No previous patient consultations found.' }}
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Loading Patient History -->
+  <div class="loading-history" *ngIf="loadingHistory">
+    <div class="loader"></div>
+    <p>Loading patient medical history...</p>
+  </div>
+
+  <!-- Patient Medical History -->
+  <div class="history-container" *ngIf="selectedPatient">
+
+    <!-- Back Button -->
+    <button
+      type="button"
+      class="back-button"
+      (click)="closePatientHistory()"
+    >
+      ← Back to Patients
+    </button>
+
+    <!-- Patient Profile -->
+    <div class="profile-card">
+
+      <div class="profile-main">
+
+        <div class="profile-avatar">
+          {{ selectedPatient.first_name?.charAt(0) }}
+        </div>
+
+        <div class="profile-details">
+          <h2>{{ getFullName(selectedPatient) }}</h2>
+          <span>{{ selectedPatient.patient_number }}</span>
+        </div>
+
+      </div>
+
+      <div class="profile-information">
+
+        <div>
+          <span>Gender</span>
+          <strong>{{ selectedPatient.gender || '-' }}</strong>
+        </div>
+
+        <div>
+          <span>Date of Birth</span>
+          <strong>
+            {{ selectedPatient.date_of_birth | date:'mediumDate' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Phone Number</span>
+          <strong>{{ selectedPatient.phone_number || '-' }}</strong>
+        </div>
+
+        <div>
+          <span>Email</span>
+          <strong>{{ selectedPatient.email || '-' }}</strong>
+        </div>
+
+        <div class="address-field">
+          <span>Address</span>
+          <strong>{{ selectedPatient.address || '-' }}</strong>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Medical Summary -->
+    <div class="history-summary">
+
+      <div class="summary-card">
+        <span>Total Visits</span>
+        <h3>{{ getHistoryAppointments().length }}</h3>
+      </div>
+
+      <div class="summary-card">
+        <span>Prescriptions</span>
+        <h3>{{ getTotalPrescriptions() }}</h3>
+      </div>
+
+      <div class="summary-card">
+        <span>Lab Orders</span>
+        <h3>{{ getTotalLabOrders() }}</h3>
+      </div>
+
+      <div class="summary-card">
+        <span>Clinical Notes</span>
+        <h3>{{ getTotalNotes() }}</h3>
+      </div>
+
+    </div>
+
+    <!-- Visit History -->
+    <div class="visit-history-card">
+
+      <div class="section-header">
+        <div>
+          <h3>Medical Visit History</h3>
+          <p>Previous appointments and consultation records.</p>
+        </div>
+
+        <span class="visit-count">
+          {{ getHistoryAppointments().length }} Visits
+        </span>
+      </div>
+
+      <div
+        class="no-history"
+        *ngIf="getHistoryAppointments().length === 0"
+      >
+        No consultation history found.
+      </div>
+
+      <div class="visit-list">
+
+        <div
+          class="visit-card"
+          *ngFor="let appointment of getHistoryAppointments(); let i = index"
+        >
+
+          <div class="visit-heading">
+
+            <div class="visit-number">
+              {{ i + 1 }}
+            </div>
+
+            <div class="visit-title">
+              <h4>Visit {{ getHistoryAppointments().length - i }}</h4>
+              <span>
+                {{ appointment.appointment_date | date:'fullDate' }}
+                · {{ appointment.appointment_time }}
+              </span>
+            </div>
+
+            <span
+              class="status-badge"
+              [ngClass]="appointment.status?.toLowerCase()"
+            >
+              {{ appointment.status }}
+            </span>
+
+          </div>
+
+          <div class="consultation-section" *ngIf="appointment.consultation as consultation">
+
+            <!-- Diagnosis -->
+            <div class="diagnosis-box">
+              <span>Diagnosis</span>
+              <h4>{{ consultation.diagnosis || 'No diagnosis recorded' }}</h4>
+              <small>
+                Consultation #{{ consultation.id }}
+                · {{ consultation.status }}
+              </small>
+            </div>
+
+            <!-- Clinical Notes -->
+            <div
+              class="record-section"
+              *ngIf="consultation.clinical_notes?.length"
+            >
+              <h5>Clinical Notes ({{ consultation.clinical_notes.length }})</h5>
+
+              <div
+                class="record-item note-item"
+                *ngFor="let note of consultation.clinical_notes"
+              >
+                <p>{{ note.note }}</p>
+                <small>
+                  {{ note.created_by_name || 'Doctor' }}
+                  · {{ note.created_at | date:'medium' }}
+                </small>
+              </div>
+            </div>
+
+            <!-- Prescriptions -->
+            <div
+              class="record-section"
+              *ngIf="consultation.prescriptions?.length"
+            >
+              <h5>Prescriptions ({{ consultation.prescriptions.length }})</h5>
+
+              <div
+                class="record-item"
+                *ngFor="let prescription of consultation.prescriptions"
+              >
+
+                <div class="record-item-header">
+                  <strong>Prescription #{{ prescription.id }}</strong>
+                  <span class="status-badge">
+                    {{ prescription.status }}
+                  </span>
+                </div>
+
+                <p *ngIf="prescription.instructions">
+                  {{ prescription.instructions }}
+                </p>
+
+                <div
+                  class="medicine-item"
+                  *ngFor="let medicine of prescription.items"
+                >
+                  <strong>{{ medicine.medicine_name }}</strong>
+                  <span>
+                    {{ medicine.dosage }} · {{ medicine.frequency }}
+                  </span>
+                  <small>
+                    {{ medicine.duration_days }} days
+                    · Quantity: {{ medicine.quantity }}
+                  </small>
+                  <small *ngIf="medicine.instructions">
+                    {{ medicine.instructions }}
+                  </small>
+                </div>
+
+                <small>
+                  Prescribed: {{ prescription.prescribed_at | date:'mediumDate' }}
+                </small>
+
+              </div>
+            </div>
+
+            <!-- Lab Orders -->
+            <div
+              class="record-section"
+              *ngIf="consultation.lab_orders?.length"
+            >
+              <h5>Laboratory Tests ({{ consultation.lab_orders.length }})</h5>
+
+              <div
+                class="record-item"
+                *ngFor="let order of consultation.lab_orders"
+              >
+
+                <div class="record-item-header">
+                  <strong>{{ order.lab_test_name }}</strong>
+                  <span class="status-badge">
+                    {{ order.status }}
+                  </span>
+                </div>
+
+                <div *ngIf="order.result as result" class="lab-result">
+
+                  <div class="lab-result-value">
+                    <span>Result</span>
+                    <strong>
+                      {{ result.result_value }} {{ result.units }}
+                    </strong>
+                  </div>
+
+                  <div class="lab-result-value">
+                    <span>Reference Range</span>
+                    <strong>{{ result.reference_range || '-' }}</strong>
+                  </div>
+
+                  <div class="lab-result-value">
+                    <span>Review Status</span>
+                    <strong>{{ result.doctor_review_status }}</strong>
+                  </div>
+
+                  <small *ngIf="result.technician_notes">
+                    Technician Notes: {{ result.technician_notes }}
+                  </small>
+
+                </div>
+
+                <p *ngIf="!order.result" class="pending-result">
+                  No released result available.
+                </p>
+
+                <small>
+                  Ordered: {{ order.ordered_at | date:'mediumDate' }}
+                </small>
+
+              </div>
+            </div>
+
+            <!-- Surgery Advice -->
+            <div
+              class="record-section"
+              *ngIf="consultation.surgery_advices?.length"
+            >
+              <h5>Surgery Advice ({{ consultation.surgery_advices.length }})</h5>
+
+              <div
+                class="record-item"
+                *ngFor="let advice of consultation.surgery_advices"
+              >
+                <div class="record-item-header">
+                  <strong>{{ advice.procedure_name }}</strong>
+                  <span
+                    class="urgency-badge"
+                    [ngClass]="advice.urgency?.toLowerCase()"
+                  >
+                    {{ advice.urgency_display || advice.urgency }}
+                  </span>
+                </div>
+
+                <small>
+                  Suggested Date:
+                  {{ advice.suggested_date || 'Not specified' }}
+                </small>
+              </div>
+            </div>
+
+            <!-- Empty Medical Records -->
+            <div
+              class="no-records"
+              *ngIf="
+                !consultation.clinical_notes?.length &&
+                !consultation.prescriptions?.length &&
+                !consultation.lab_orders?.length &&
+                !consultation.surgery_advices?.length
+              "
+            >
+              No additional medical records for this visit.
+            </div>
+
+          </div>
+
+          <div class="no-consultation" *ngIf="!appointment.consultation">
+            No consultation record is available for this appointment.
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

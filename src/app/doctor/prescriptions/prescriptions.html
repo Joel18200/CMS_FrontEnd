@@ -1,1 +1,165 @@
-<p>prescriptions works!</p>
+
+<div class="prescriptions-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Prescriptions</h2>
+      <p>Manage patient prescriptions and medications.</p>
+    </div>
+
+    <button class="add-btn" (click)="showForm = !showForm">
+      + Create Prescription
+    </button>
+  </div>
+
+  <div class="prescription-form" *ngIf="showForm">
+    <h3>Create New Prescription</h3>
+
+    <label>Consultation</label>
+    <select [(ngModel)]="prescriptionForm.consultation">
+      <option value="">Select Consultation</option>
+      <option *ngFor="let c of consultations" [value]="c.id">
+        Consultation #{{ c.id }} - {{ c.diagnosis }}
+      </option>
+    </select>
+
+    <label>Prescription Instructions</label>
+    <textarea
+      [(ngModel)]="prescriptionForm.instructions"
+      placeholder="Enter instructions">
+    </textarea>
+
+    <hr>
+
+    <h3>Add Medicine</h3>
+
+    <label>Medicine</label>
+    <select [(ngModel)]="medicineForm.medicine">
+      <option value="">Select Medicine</option>
+      <option *ngFor="let m of medicines" [value]="m.id">
+        {{ m.name }} - {{ m.strength }} ({{ m.dosage_form }})
+      </option>
+    </select>
+
+    <div class="form-grid">
+      <div>
+        <label>Dosage</label>
+        <input
+          [(ngModel)]="medicineForm.dosage"
+          placeholder="e.g. 500 mg">
+      </div>
+
+      <div>
+        <label>Frequency</label>
+        <input
+          [(ngModel)]="medicineForm.frequency"
+          placeholder="e.g. Twice daily">
+      </div>
+
+      <div>
+        <label>Duration (Days)</label>
+        <input
+          type="number"
+          min="1"
+          [(ngModel)]="medicineForm.duration_days">
+      </div>
+
+      <div>
+        <label>Quantity</label>
+        <input
+          type="number"
+          min="1"
+          [(ngModel)]="medicineForm.quantity">
+      </div>
+    </div>
+
+    <label>Medicine Instructions</label>
+    <textarea
+      [(ngModel)]="medicineForm.instructions"
+      placeholder="Additional instructions">
+    </textarea>
+
+    <button class="secondary-btn" (click)="addMedicine()">
+      + Add Medicine
+    </button>
+
+    <div class="selected-medicines" *ngIf="selectedMedicines.length">
+      <h4>Added Medicines</h4>
+
+      <div
+        class="medicine-item"
+        *ngFor="let item of selectedMedicines; let i = index">
+
+        <span>
+          Medicine ID: {{ item.medicine }} |
+          {{ item.dosage }} |
+          {{ item.frequency }} |
+          {{ item.duration_days }} days |
+          Qty: {{ item.quantity }}
+        </span>
+
+        <button (click)="removeMedicine(i)">
+          Remove
+        </button>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="cancel-btn" (click)="resetForm()">
+        Cancel
+      </button>
+
+      <button
+        class="add-btn"
+        [disabled]="saving"
+        (click)="createPrescription()">
+        {{ saving ? 'Saving...' : 'Save Prescription' }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="message">
+    Loading prescriptions...
+  </div>
+
+  <div *ngIf="error" class="message error">
+    Unable to load prescriptions.
+  </div>
+
+  <div class="table-container" *ngIf="!loading && !error">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Consultation</th>
+          <th>Prescribed At</th>
+          <th>Medicines</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let p of prescriptions">
+          <td>#{{ p.id }}</td>
+          <td>#{{ p.consultation }}</td>
+          <td>{{ p.prescribed_at | date:'medium' }}</td>
+          <td>{{ p.items?.length || 0 }}</td>
+          <td>
+            <span
+              class="status"
+              [ngClass]="p.status?.toLowerCase()">
+              {{ p.status }}
+            </span>
+          </td>
+        </tr>
+
+        <tr *ngIf="prescriptions.length === 0">
+          <td colspan="5" class="empty">
+            No prescriptions found.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
