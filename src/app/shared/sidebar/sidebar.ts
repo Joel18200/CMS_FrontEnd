@@ -16,4 +16,14 @@ export interface SidebarMenuItem {
 })
 export class Sidebar {
   @Input() menuItems: SidebarMenuItem[] = [];
+
+  isMobileMenuOpen = false;
+
+  toggleMobileMenu(): void {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
+  }
+
+  closeMobileMenu(): void {
+    this.isMobileMenuOpen = false;
+  }
 }
