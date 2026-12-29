@@ -1,1 +1,12 @@
-<p>lab-technician-layout works!</p>
+
+<app-navbar></app-navbar>
+
+<div class="dashboard-container">
+
+  <app-sidebar [menuItems]="labTechnicianMenu"></app-sidebar>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

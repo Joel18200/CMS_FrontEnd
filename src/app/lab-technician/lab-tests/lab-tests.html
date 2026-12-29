@@ -1,1 +1,273 @@
-<p>lab-tests works!</p>
+
+<div class="lab-tests-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Lab Tests</h2>
+      <p>View and manage available laboratory tests</p>
+    </div>
+
+    <button
+      class="create-test-btn"
+      type="button"
+      (click)="toggleCreateForm()"
+    >
+      <i class="fa" [ngClass]="showCreateForm ? 'fa-times' : 'fa-plus'"></i>
+      {{ showCreateForm ? 'Close Form' : 'Create Lab Test' }}
+    </button>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="success-state">
+    <i class="fa fa-check-circle"></i>
+    {{ successMessage }}
+  </div>
+
+  <!-- Create Lab Test Form -->
+  <div *ngIf="showCreateForm" class="create-test-card">
+
+    <div class="form-header">
+      <h3>Create New Lab Test</h3>
+      <p>Enter the details of the new laboratory test.</p>
+    </div>
+
+    <form (ngSubmit)="createLabTest()" #labTestForm="ngForm">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="testName">Test Name *</label>
+          <input
+            id="testName"
+            type="text"
+            name="name"
+            [(ngModel)]="newTest.name"
+            placeholder="e.g. Lipid Profile"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="testPrice">Price (₹) *</label>
+          <input
+            id="testPrice"
+            type="number"
+            name="price"
+            [(ngModel)]="newTest.price"
+            placeholder="Enter price"
+            min="0.01"
+            step="0.01"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="turnaroundTime">Turnaround Time (Hours) *</label>
+          <input
+            id="turnaroundTime"
+            type="number"
+            name="turnaround_time_hours"
+            [(ngModel)]="newTest.turnaround_time_hours"
+            min="1"
+            placeholder="e.g. 24"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="testStatus">Status</label>
+          <select
+            id="testStatus"
+            name="is_active"
+            [(ngModel)]="newTest.is_active"
+          >
+            <option [ngValue]="true">Active</option>
+            <option [ngValue]="false">Inactive</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="testDescription">Description *</label>
+          <textarea
+            id="testDescription"
+            name="description"
+            [(ngModel)]="newTest.description"
+            placeholder="Describe the laboratory test..."
+            rows="3"
+            required
+          ></textarea>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="toggleCreateForm()"
+          [disabled]="isCreating"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="isCreating || labTestForm.invalid"
+        >
+          <i
+            class="fa"
+            [ngClass]="isCreating ? 'fa-spinner fa-spin' : 'fa-plus'"
+          ></i>
+          {{ isCreating ? 'Creating...' : 'Create Lab Test' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Existing Catalogue -->
+  <div class="tests-container">
+
+    <div class="tests-toolbar">
+      <div class="search-box">
+        <i class="fa fa-search"></i>
+        <input
+          type="text"
+          placeholder="Search lab tests..."
+          [(ngModel)]="searchTerm"
+          (input)="searchTests()"
+        />
+      </div>
+
+      <div class="total-count">
+        Total Tests: <strong>{{ filteredTests.length }}</strong>
+      </div>
+    </div>
+
+    <div *ngIf="isLoading" class="loading-state">
+      <i class="fa fa-spinner fa-spin"></i>
+      <p>Loading lab tests...</p>
+    </div>
+
+    <div *ngIf="errorMessage && !isLoading" class="error-state">
+      <i class="fa fa-exclamation-circle"></i>
+      <p>{{ errorMessage }}</p>
+      <button (click)="loadLabTests()">Retry</button>
+    </div>
+
+    <div
+      *ngIf="!isLoading && !errorMessage && filteredTests.length === 0"
+      class="empty-state"
+    >
+      <i class="fa fa-flask"></i>
+      <h3>No Lab Tests Found</h3>
+      <p>No laboratory tests match your search.</p>
+    </div>
+
+    <div
+      *ngIf="!isLoading && !errorMessage && filteredTests.length > 0"
+      class="table-wrapper"
+    >
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Test Name</th>
+            <th>Description</th>
+            <th>Price</th>
+            <th>Turnaround Time</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let test of filteredTests">
+            <td>#{{ test.id }}</td>
+
+            <td class="test-name">{{ test.name }}</td>
+
+            <td>{{ test.description || '—' }}</td>
+
+            <!-- Price and inline editing -->
+            <td>
+              <div *ngIf="editingTestId !== test.id">
+                ₹{{ test.price }}
+              </div>
+
+              <div
+                *ngIf="editingTestId === test.id"
+                class="price-edit"
+              >
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  [(ngModel)]="updatedPrice"
+                  [ngModelOptions]="{ standalone: true }"
+                  aria-label="New lab test price"
+                />
+              </div>
+            </td>
+
+            <td>{{ test.turnaround_time_hours }} hours</td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="test.is_active ? 'active' : 'inactive'"
+              >
+                {{ test.is_active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="action-buttons">
+
+                <button
+                  *ngIf="editingTestId !== test.id"
+                  type="button"
+                  class="edit-price-btn"
+                  (click)="startEditingPrice(test)"
+                >
+                  <i class="fa fa-pencil"></i>
+                  Edit Price
+                </button>
+
+                <ng-container *ngIf="editingTestId === test.id">
+
+                  <button
+                    type="button"
+                    class="save-price-btn"
+                    (click)="savePrice(test)"
+                    [disabled]="isUpdatingPrice"
+                  >
+                    <i
+                      class="fa"
+                      [ngClass]="isUpdatingPrice ? 'fa-spinner fa-spin' : 'fa-check'"
+                    ></i>
+                    Save
+                  </button>
+
+                  <button
+                    type="button"
+                    class="cancel-price-btn"
+                    (click)="cancelEditingPrice()"
+                    [disabled]="isUpdatingPrice"
+                  >
+                    Cancel
+                  </button>
+
+                </ng-container>
+
+              </div>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>

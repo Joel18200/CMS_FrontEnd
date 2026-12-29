@@ -1,1 +1,166 @@
-<p>dashboard works!</p>
+
+<div class="lab-dashboard">
+
+  <!-- Welcome Section -->
+  <div class="welcome-section">
+
+    <div>
+      <p class="welcome-label">LABORATORY PORTAL</p>
+
+      <h1>Welcome back, Lab Technician 👋</h1>
+
+      <p class="welcome-description">
+        Here's an overview of your laboratory activities.
+      </p>
+    </div>
+
+    <div class="date-display">
+      <i class="fa-regular fa-calendar"></i>
+      {{ today | date:'EEEE, dd MMMM yyyy' }}
+    </div>
+
+  </div>
+
+  <!-- Statistics -->
+  <section class="stats-grid">
+
+    @for (stat of stats; track stat.title) {
+      <div class="stat-card">
+
+        <h2>{{ stat.value }}</h2>
+
+        <p class="stat-title">{{ stat.title }}</p>
+
+        <span>{{ stat.description }}</span>
+
+      </div>
+    }
+
+  </section>
+
+  <!-- Main Dashboard Content -->
+  <div class="dashboard-content">
+
+    <!-- Today's Lab Orders -->
+    <section class="content-card orders-card">
+
+      <div class="section-heading">
+
+        <div>
+          <h3>Today's Lab Orders</h3>
+          <p>Laboratory tests received today</p>
+        </div>
+
+        <a routerLink="/lab-technician/test-orders">
+          View all
+        </a>
+
+      </div>
+
+      @if (loading) {
+
+        <div class="empty-state">
+          <p>Loading laboratory orders...</p>
+        </div>
+
+      }
+      @else if (error) {
+
+        <div class="empty-state">
+          <i class="fa fa-exclamation-circle"></i>
+          <h4>Unable to load lab orders</h4>
+          <p>Please check your connection and try again.</p>
+
+          <button class="retry-btn" (click)="loadTodayOrders()">
+            Retry
+          </button>
+        </div>
+
+      }
+      @else if (orders.length === 0) {
+
+        <div class="empty-state">
+          <i class="fa fa-flask"></i>
+          <h4>No lab orders today</h4>
+          <p>There are no laboratory orders for today.</p>
+        </div>
+
+      }
+      @else {
+
+        <div class="orders-list">
+
+          @for (order of orders; track order.order_id) {
+
+            <div class="order-item">
+
+              <div class="order-details">
+
+                <h4>{{ order.test_name }}</h4>
+
+                <p>Order #{{ order.order_id }}</p>
+
+              </div>
+
+              <div class="order-time">
+                {{ order.ordered_at | date:'shortTime' }}
+              </div>
+
+              <span
+                class="status-badge"
+                [ngClass]="order.status.toLowerCase()">
+
+                {{ getStatusLabel(order.status) }}
+
+              </span>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="content-card quick-actions-card">
+
+      <div class="section-heading">
+
+        <div>
+          <h3>Quick Actions</h3>
+          <p>Frequently used sections</p>
+        </div>
+
+      </div>
+
+      <div class="quick-actions-list">
+
+        @for (action of quickActions; track action.title) {
+
+          <a [routerLink]="action.route" class="quick-action">
+
+            <div class="action-icon">
+              <i class="fa" [ngClass]="action.icon"></i>
+            </div>
+
+            <div class="action-details">
+              <h4>{{ action.title }}</h4>
+              <p>{{ action.description }}</p>
+            </div>
+
+            <i class="fa fa-chevron-right arrow-icon"></i>
+
+          </a>
+
+        }
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

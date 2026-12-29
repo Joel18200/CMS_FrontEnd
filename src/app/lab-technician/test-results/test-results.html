@@ -1,1 +1,249 @@
-<p>test-results works!</p>
+
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Test Results</h2>
+      <p>Record, manage and release laboratory test results.</p>
+    </div>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  <!-- Orders awaiting result entry -->
+  <div class="results-card pending-card">
+
+    <div class="card-header">
+      <div>
+        <h3>Orders Awaiting Results</h3>
+        <p class="section-description">
+          Orders currently in progress and ready for result entry.
+        </p>
+      </div>
+
+      <span class="result-count">{{ pendingOrders.length }} Orders</span>
+    </div>
+
+    @if (isLoadingOrders) {
+      <div class="state-message">Loading in-progress orders...</div>
+    } @else if (pendingOrders.length === 0) {
+      <div class="state-message">No orders are currently awaiting results.</div>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Consultation</th>
+              <th>Lab Test</th>
+              <th>Doctor</th>
+              <th>Ordered At</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (order of pendingOrders; track order.id) {
+              <tr>
+                <td>#{{ order.id }}</td>
+                <td>#{{ order.consultation }}</td>
+                <td>{{ order.lab_test_name }}</td>
+                <td>{{ order.doctor_name || '-' }}</td>
+                <td>{{ order.ordered_at | date:'medium' }}</td>
+                <td>
+                  <button
+                    class="record-btn"
+                    (click)="openResultForm(order.id)">
+                    Record Result
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </div>
+
+  <!-- Result entry form -->
+  @if (showResultForm) {
+    <div class="form-overlay">
+      <div class="result-form-card">
+
+        <div class="form-header">
+          <div>
+            <h3>Record Test Result</h3>
+            <p>Order #{{ selectedOrderId }}</p>
+          </div>
+
+          <button
+            type="button"
+            class="close-btn"
+            (click)="closeResultForm()">
+            &times;
+          </button>
+        </div>
+
+        <form (ngSubmit)="submitResult()" #resultEntryForm="ngForm">
+
+          <div class="form-group">
+            <label for="result_value">Test Result *</label>
+            <textarea
+              id="result_value"
+              name="result_value"
+              [(ngModel)]="resultForm.result_value"
+              placeholder="Enter the test result"
+              rows="4"
+              required>
+            </textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="units">Units</label>
+              <input
+                id="units"
+                type="text"
+                name="units"
+                [(ngModel)]="resultForm.units"
+                placeholder="e.g. mg/dL">
+            </div>
+
+            <div class="form-group">
+              <label for="reference_range">Reference Range</label>
+              <input
+                id="reference_range"
+                type="text"
+                name="reference_range"
+                [(ngModel)]="resultForm.reference_range"
+                placeholder="e.g. 70–100">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="technician_notes">Technician Notes</label>
+            <textarea
+              id="technician_notes"
+              name="technician_notes"
+              [(ngModel)]="resultForm.technician_notes"
+              placeholder="Enter any additional observations"
+              rows="3">
+            </textarea>
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="cancel-btn"
+              (click)="closeResultForm()">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="save-btn"
+              [disabled]="isSaving || !resultEntryForm.valid">
+
+              {{ isSaving ? 'Saving...' : 'Save Result as Draft' }}
+
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Existing recorded results -->
+  <div class="results-card recorded-card">
+
+    <div class="card-header">
+      <h3>Recorded Results</h3>
+      <span class="result-count">{{ results.length }} Results</span>
+    </div>
+
+    @if (isLoading) {
+      <div class="state-message">Loading test results...</div>
+    } @else if (results.length === 0) {
+      <div class="state-message">No test results have been recorded yet.</div>
+    } @else {
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Result ID</th>
+              <th>Order ID</th>
+              <th>Result</th>
+              <th>Units</th>
+              <th>Reference Range</th>
+              <th>Technician Notes</th>
+              <th>Status</th>
+              <th>Doctor Review</th>
+              <th>Recorded At</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (result of results; track result.id) {
+              <tr>
+                <td>#{{ result.id }}</td>
+                <td>#{{ result.lab_order }}</td>
+                <td>{{ result.result_value }}</td>
+                <td>{{ result.units || '-' }}</td>
+                <td>{{ result.reference_range || '-' }}</td>
+                <td>{{ result.technician_notes || '-' }}</td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [ngClass]="result.result_status.toLowerCase()">
+                    {{ result.result_status }}
+                  </span>
+                </td>
+
+                <td>
+                  <span
+                    class="review-badge"
+                    [ngClass]="result.doctor_review_status.toLowerCase()">
+                    {{ result.doctor_review_status }}
+                  </span>
+                </td>
+
+                <td>{{ result.recorded_at | date:'medium' }}</td>
+
+                <td>
+                  @if (result.result_status === 'DRAFT') {
+                    <button
+                      class="release-btn"
+                      [disabled]="releasingOrderId === result.lab_order"
+                      (click)="releaseResult(result)">
+                      {{
+                        releasingOrderId === result.lab_order
+                          ? 'Releasing...'
+                          : 'Release'
+                      }}
+                    </button>
+                  } @else {
+                    <span class="no-action">-</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    }
+
+  </div>
+
+</div>

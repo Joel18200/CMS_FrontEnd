@@ -1,1 +1,252 @@
-<p>test-orders works!</p>
+
+<div class="test-orders-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <p class="page-label">LABORATORY MANAGEMENT</p>
+      <h1>Test Orders</h1>
+      <p class="page-description">
+        View and manage laboratory test orders.
+      </p>
+    </div>
+
+    <button
+      class="refresh-btn"
+      type="button"
+      (click)="loadOrders()"
+      [disabled]="loading || startingOrderId !== null">
+
+      <i class="fa fa-refresh"></i>
+      Refresh
+
+    </button>
+  </div>
+
+  <!-- Notifications -->
+  @if (successMessage) {
+    <div class="alert success-alert">
+      <i class="fa fa-check-circle"></i>
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert error-alert">
+      <i class="fa fa-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Filters -->
+  <section class="filter-card">
+
+    <div class="filter-heading">
+      <h3>Search and Filter Orders</h3>
+    </div>
+
+    <div class="filter-controls">
+
+      <div class="filter-group search-group">
+        <label for="search">Search</label>
+
+        <div class="search-input">
+          <i class="fa fa-search"></i>
+
+          <input
+            type="text"
+            id="search"
+            [(ngModel)]="searchTerm"
+            placeholder="Search patient, doctor, test or order ID">
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label for="status">Order Status</label>
+
+        <select
+          id="status"
+          [(ngModel)]="selectedStatus"
+          (ngModelChange)="onStatusChange()">
+
+          <option value="ALL">All Statuses</option>
+          <option value="ORDERED">Pending</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="CANCELLED">Cancelled</option>
+
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="reset-btn"
+        (click)="resetFilters()">
+
+        <i class="fa fa-refresh"></i>
+        Reset
+
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- Orders Table -->
+  <section class="orders-card">
+
+    <div class="table-heading">
+      <div>
+        <h3>Laboratory Orders</h3>
+        <p>Review and process requested tests.</p>
+      </div>
+
+      <span class="order-count">
+        {{ filteredOrders.length }} Orders
+      </span>
+    </div>
+
+    @if (loading) {
+
+      <div class="state-container">
+        <i class="fa fa-spinner fa-spin"></i>
+        <p>Loading laboratory orders...</p>
+      </div>
+
+    }
+    @else if (errorMessage && orders.length === 0) {
+
+      <div class="state-container">
+        <i class="fa fa-exclamation-circle"></i>
+        <h4>Unable to load orders</h4>
+        <p>Please check your connection and try again.</p>
+
+        <button class="retry-btn" (click)="loadOrders()">
+          Retry
+        </button>
+      </div>
+
+    }
+    @else if (filteredOrders.length === 0) {
+
+      <div class="state-container">
+        <i class="fa fa-flask"></i>
+        <h4>No laboratory orders found</h4>
+        <p>There are no orders matching your search or filter.</p>
+      </div>
+
+    }
+    @else {
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Patient Reference</th>
+              <th>Laboratory Test</th>
+              <th>Doctor</th>
+              <th>Ordered At</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (order of filteredOrders; track order.id) {
+
+              <tr>
+
+                <td class="order-id">
+                  #{{ order.id }}
+                </td>
+
+                <td class="patient-name">
+                Consultation #{{ order.consultation }}
+                </td>
+
+                <td>
+                  {{ order.lab_test_name }}
+                </td>
+
+                <td>
+                  {{ order.doctor_name }}
+                </td>
+
+                <td>
+                  {{ order.ordered_at | date:'dd MMM yyyy, h:mm a' }}
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [ngClass]="order.status.toLowerCase()">
+
+                    {{ getStatusLabel(order.status) }}
+
+                  </span>
+                </td>
+
+                <td>
+
+                  @if (order.status === 'ORDERED') {
+
+                    <button
+                      type="button"
+                      class="start-btn"
+                      (click)="startTest(order)"
+                      [disabled]="startingOrderId !== null">
+
+                      @if (startingOrderId === order.id) {
+                        <i class="fa fa-spinner fa-spin"></i>
+                        Starting...
+                      } @else {
+                        <i class="fa fa-play"></i>
+                        Start Test
+                      }
+
+                    </button>
+
+                  }
+                  @else if (order.status === 'IN_PROGRESS') {
+
+                    <span class="action-label in-progress-label">
+                      Processing
+                    </span>
+
+                  }
+                  @else if (order.status === 'COMPLETED') {
+
+                    <span class="action-label completed-label">
+                      Completed
+                    </span>
+
+                  }
+                  @else {
+
+                    <span class="action-label cancelled-label">
+                      Cancelled
+                    </span>
+
+                  }
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+  </section>
+
+</div>
