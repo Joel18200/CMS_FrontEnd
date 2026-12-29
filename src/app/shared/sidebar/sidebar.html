@@ -1,15 +1,53 @@
-<aside class="sidebar">
+
+<!-- Mobile menu button -->
+<button
+  class="mobile-menu-toggle"
+  type="button"
+  (click)="toggleMobileMenu()"
+  [attr.aria-expanded]="isMobileMenuOpen"
+  aria-label="Toggle navigation menu">
+
+  <i class="fa fa-bars"></i>
+  <span>Menu</span>
+</button>
+
+<!-- Mobile backdrop -->
+@if (isMobileMenuOpen) {
+  <div
+    class="sidebar-backdrop"
+    (click)="closeMobileMenu()">
+  </div>
+}
+
+<!-- Sidebar -->
+<aside
+  class="sidebar"
+  [class.mobile-open]="isMobileMenuOpen">
+
+  <div class="mobile-sidebar-header">
+    <span>Navigation</span>
+
+    <button
+      type="button"
+      class="close-sidebar"
+      (click)="closeMobileMenu()"
+      aria-label="Close navigation">
+
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
+
   <nav class="sidebar-menu">
     @for (item of menuItems; track item.route) {
       <a
         [routerLink]="item.route"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
-        class="menu-item">
+        class="menu-item"
+        (click)="closeMobileMenu()">
 
         <i [class]="'fa ' + item.icon"></i>
         <span>{{ item.name }}</span>
-
       </a>
     }
   </nav>

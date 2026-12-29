@@ -1,3 +1,4 @@
+
 :host {
   display: block;
   min-height: 100vh;
@@ -5,6 +6,8 @@
   box-sizing: border-box;
   position: relative;
   isolation: isolate;
+  width: 100%;
+  overflow-x: clip;
 }
 
 :host::before {
@@ -25,15 +28,8 @@
   display: flex;
   align-items: flex-start;
   gap: 30px;
-  min-height: 100vh;
-  background: transparent;
-}
-
-.main-content {
-  flex: 1;
-  min-width: 0;
-  padding: 10px 30px 20px 0;
-  margin-left: 0;
+  min-height: calc(100vh - 15px);
+  width: 100%;
   background: transparent;
 }
 
@@ -42,9 +38,72 @@
   min-width: 0;
   padding: 10px 30px 20px 0;
   margin-left: 10px;
-  
+  background: transparent;
 }
 
 app-sidebar {
+  flex-shrink: 0;
   margin-top: 100px;
+}
+
+/* ================================
+   TABLET
+================================ */
+
+@media (max-width: 1023px) {
+  .dashboard-container {
+    gap: 16px;
+  }
+
+  .main-content {
+    padding: 10px 20px 20px 0;
+    margin-left: 0;
+  }
+
+  app-sidebar {
+    margin-top: 80px;
+  }
+}
+
+/* ================================
+   MOBILE
+================================ */
+
+@media (max-width: 767px) {
+  :host {
+    padding-top: 10px;
+  }
+
+  :host::before {
+    background-attachment: scroll;
+    background-position: center;
+  }
+
+  .dashboard-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    min-height: auto;
+  }
+
+  app-sidebar {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .main-content {
+    width: 100%;
+    margin: 0;
+    padding: 10px 12px 20px;
+  }
+}
+
+/* ================================
+   SMALL MOBILE
+================================ */
+
+@media (max-width: 375px) {
+  .main-content {
+    padding-inline: 10px;
+  }
 }

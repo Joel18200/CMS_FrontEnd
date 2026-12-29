@@ -1,12 +1,22 @@
 
+/* ================================
+   DESKTOP SIDEBAR
+================================ */
+
 .sidebar {
   width: 250px;
   min-height: 100px;
+  flex-shrink: 0;
+
   background-color: #ffffff;
   padding: 20px 12px;
+
   border-radius: 20px;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.20),
-            0 5px 15px rgba(0, 0, 0, 0.12);
+
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.20),
+    0 5px 15px rgba(0, 0, 0, 0.12);
+
   margin-left: 35px;
 }
 
@@ -20,12 +30,17 @@
   display: flex;
   align-items: center;
   gap: 14px;
+
   padding: 13px 16px;
+
   color: #555;
   text-decoration: none;
+
   border-radius: 12px;
+
   font-size: 15px;
   font-weight: 500;
+
   transition: all 0.2s ease;
 }
 
@@ -33,6 +48,7 @@
   width: 20px;
   font-size: 17px;
   text-align: center;
+  flex-shrink: 0;
 }
 
 .menu-item:hover {
@@ -43,4 +59,123 @@
 .menu-item.active {
   background-color: #056f7b;
   color: #ffffff;
+}
+
+/* ================================
+   MOBILE CONTROLS
+================================ */
+
+.mobile-menu-toggle,
+.mobile-sidebar-header,
+.sidebar-backdrop {
+  display: none;
+}
+
+.close-sidebar {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+  color: #555;
+}
+
+/* ================================
+   TABLET
+================================ */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .sidebar {
+    width: 210px;
+    margin-left: 15px;
+    padding: 16px 10px;
+  }
+
+  .menu-item {
+    gap: 10px;
+    padding: 12px 10px;
+    font-size: 14px;
+  }
+}
+
+/* ================================
+   MOBILE
+================================ */
+
+@media (max-width: 767px) {
+
+  .mobile-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    margin: 10px 12px;
+    padding: 11px 16px;
+
+    background: #056f7b;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 10px;
+
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    width: min(280px, 85vw);
+    height: 100dvh;
+
+    margin: 0;
+    padding: 20px 12px;
+
+    border-radius: 0 18px 18px 0;
+
+    overflow-y: auto;
+
+    z-index: 1001;
+
+    transform: translateX(-110%);
+    visibility: hidden;
+
+    transition:
+      transform 0.3s ease,
+      visibility 0.3s ease;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .mobile-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 5px 10px 20px;
+
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.45);
+
+    z-index: 1000;
+  }
+
+  .menu-item {
+    padding: 14px 16px;
+  }
 }
