@@ -1,0 +1,164 @@
+
+<div class="admin-dashboard">
+
+  <!-- Welcome Section -->
+  <div class="welcome-section">
+
+    <div>
+      <p class="welcome-label">ADMINISTRATION PORTAL</p>
+
+      <h1>Welcome back, Administrator 👋</h1>
+
+      <p class="welcome-description">
+        Here's an overview of your clinic's staff and system activities.
+      </p>
+    </div>
+
+    <div class="date-display">
+      <i class="fa-regular fa-calendar"></i>
+      {{ today | date:'EEEE, dd MMMM yyyy' }}
+    </div>
+
+  </div>
+
+  <!-- Statistics -->
+  <section class="stats-grid">
+
+    @for (stat of stats; track stat.title) {
+      <div class="stat-card">
+
+        <h2>{{ stat.value }}</h2>
+
+        <p class="stat-title">{{ stat.title }}</p>
+
+      </div>
+    }
+
+  </section>
+
+  <!-- Main Dashboard Content -->
+  <div class="dashboard-content">
+
+    <!-- Recent Activities -->
+    <section class="content-card activities-card">
+
+      <div class="section-heading">
+
+        <div>
+          <h3>Recent Activities</h3>
+          <p>Latest actions performed in the system</p>
+        </div>
+
+        <a routerLink="/admin/audit-logs">
+          View all
+        </a>
+
+      </div>
+
+      @if (loading) {
+
+        <div class="empty-state">
+          <p>Loading recent activities...</p>
+        </div>
+
+      }
+      @else if (error) {
+
+        <div class="empty-state">
+          <i class="fa fa-exclamation-circle"></i>
+          <h4>Unable to load activities</h4>
+          <p>Please check your connection and try again.</p>
+
+          <button class="retry-btn" (click)="loadDashboard()">
+            Retry
+          </button>
+        </div>
+
+      }
+      @else if (!dashboardData || dashboardData.recent_activities.length === 0) {
+
+        <div class="empty-state">
+          <i class="fa fa-history"></i>
+          <h4>No recent activities</h4>
+          <p>System activities will appear here when actions are performed.</p>
+        </div>
+
+      }
+      @else {
+
+        <div class="activities-list">
+
+          @for (activity of dashboardData.recent_activities; track activity.id) {
+
+            <div class="activity-item">
+
+              <div class="activity-icon">
+                <i class="fa fa-history"></i>
+              </div>
+
+              <div class="activity-details">
+
+                <h4>{{ activity.action_display }}</h4>
+
+                <p>{{ activity.description }}</p>
+
+                <small>
+                  By {{ activity.performed_by_username }}
+                </small>
+
+              </div>
+
+              <div class="activity-time">
+                {{ activity.timestamp | date:'short' }}
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="content-card quick-actions-card">
+
+      <div class="section-heading">
+
+        <div>
+          <h3>Quick Actions</h3>
+          <p>Frequently used sections</p>
+        </div>
+
+      </div>
+
+      <div class="quick-actions-list">
+
+        @for (action of quickActions; track action.title) {
+
+          <a [routerLink]="action.route" class="quick-action">
+
+            <div class="action-icon">
+              <i class="fa" [ngClass]="action.icon"></i>
+            </div>
+
+            <div class="action-details">
+              <h4>{{ action.title }}</h4>
+              <p>{{ action.description }}</p>
+            </div>
+
+            <i class="fa fa-chevron-right arrow-icon"></i>
+
+          </a>
+
+        }
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

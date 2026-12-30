@@ -7,7 +7,10 @@
       <p>Record and manage patient clinical notes.</p>
     </div>
 
-    <button class="add-btn" (click)="showForm = !showForm">
+    <button
+      class="add-btn"
+      [disabled]="inProgressConsultations.length === 0"
+      (click)="showForm = !showForm">
       + Add Clinical Note
     </button>
   </div>
@@ -23,13 +26,20 @@
       <option value="">Select Consultation</option>
 
       <option
-        *ngFor="let c of consultations"
+        *ngFor="let c of inProgressConsultations"
         [value]="c.id">
 
-        Consultation #{{ c.id }} - {{ c.diagnosis }}
+        Consultation #{{ c.id }} -
+        {{ c.diagnosis || 'No diagnosis' }}
 
       </option>
     </select>
+
+    <p
+      *ngIf="inProgressConsultations.length === 0"
+      class="message">
+      No ongoing consultations available for clinical notes.
+    </p>
 
     <label>Clinical Note</label>
 
@@ -49,7 +59,7 @@
 
       <button
         class="add-btn"
-        [disabled]="saving"
+        [disabled]="saving || !inProgressConsultations.length"
         (click)="createNote()">
 
         {{ saving ? 'Saving...' : 'Save Clinical Note' }}

@@ -1,3 +1,4 @@
+
 import { Routes } from '@angular/router';
 import { Landing } from './pages/landing/landing';
 import { Login } from './pages/login/login';
@@ -14,6 +15,11 @@ export const routes: Routes = [
     path: 'login',
     component: Login,
     canActivate: [guestGuard]
+  },
+  {
+    path: 'admin',
+    loadChildren: () =>
+      import('./admin/admin.routes').then(m => m.ADMIN_ROUTES)
   },
   {
     path: 'doctor',
@@ -37,6 +43,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    component:NotFound
+    component: NotFound
   }
 ];

@@ -385,3 +385,30 @@ table {
     padding: 12px;
   }
 }
+
+.start-consultation-btn {
+  padding: 9px 14px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    background: #1d4ed8;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.consultation-started {
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 700;
+}

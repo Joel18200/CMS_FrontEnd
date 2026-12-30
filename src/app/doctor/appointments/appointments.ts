@@ -1,7 +1,9 @@
+
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Dashboard as DashboardService } from '../services/dashboard';
+import { Consultation as ConsultationService } from '../services/consultation';
 
 @Component({
   selector: 'app-appointments',
@@ -16,6 +18,7 @@ export class Appointments implements OnInit {
 
   loading = true;
   error = false;
+  startingConsultationId: number | null = null;
 
   searchName = '';
   searchDate = '';
@@ -26,18 +29,23 @@ export class Appointments implements OnInit {
     { label: 'Booked', value: 'BOOKED' },
     { label: 'Payment Pending', value: 'PAYMENT_PENDING' },
     { label: 'Checked In', value: 'CHECKED_IN' },
+    { label: 'In Consultation', value: 'IN_CONSULTATION' },
     { label: 'Completed', value: 'COMPLETED' },
     { label: 'Cancelled', value: 'CANCELLED' }
   ];
 
-  constructor(private dashboardService: DashboardService) {}
+  constructor(
+    private dashboardService: DashboardService,
+    private consultationService: ConsultationService
+  ) {}
 
   ngOnInit(): void {
     this.loadAppointments();
   }
 
-  // Load appointments from API
   loadAppointments(): void {
+    this.loading = true;
+
     this.dashboardService.getTodayAppointments().subscribe({
       next: (data: any) => {
         const results = Array.isArray(data)
@@ -57,7 +65,46 @@ export class Appointments implements OnInit {
     });
   }
 
-  // Search and filter appointments
+  startConsultation(appointment: any): void {
+
+    if (appointment.status !== 'CHECKED_IN') {
+      return;
+    }
+
+    if (!confirm(
+      `Start consultation for ${appointment.patient_name}?`
+    )) {
+      return;
+    }
+
+    this.startingConsultationId = appointment.id;
+
+    this.consultationService
+      .startConsultation(appointment.id)
+      .subscribe({
+
+        next: () => {
+          alert('Consultation started successfully!');
+          this.startingConsultationId = null;
+          this.loadAppointments();
+        },
+
+        error: (err) => {
+          console.error('Start consultation error:', err);
+
+          this.startingConsultationId = null;
+
+          const message =
+            err.error?.appointment ||
+            err.error?.detail ||
+            'Unable to start consultation. Please try again.';
+
+          alert(message);
+        }
+
+      });
+  }
+
   searchAppointments(): void {
     const name = this.searchName.trim().toLowerCase();
 
@@ -76,7 +123,6 @@ export class Appointments implements OnInit {
     });
   }
 
-  // Reset all filters
   resetSearch(): void {
     this.searchName = '';
     this.searchDate = '';

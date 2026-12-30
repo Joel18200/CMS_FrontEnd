@@ -44,6 +44,13 @@ export class ClinicalNotes implements OnInit {
     this.loadData();
   }
 
+  // Only ongoing consultations can receive new clinical notes
+  get inProgressConsultations(): any[] {
+    return this.consultations.filter(
+      c => c.status === 'IN_PROGRESS'
+    );
+  }
+
   getResults(data: any): any[] {
     return Array.isArray(data) ? data : data.results ?? [];
   }
@@ -79,7 +86,8 @@ export class ClinicalNotes implements OnInit {
             ...note,
             patient_name: appointment?.patient_name ?? '—',
             patient_number: appointment?.patient_number ?? '—',
-            diagnosis: consultation?.diagnosis ?? '—'
+            diagnosis: consultation?.diagnosis ?? '—',
+            consultation_status: consultation?.status ?? '—'
           };
         });
 
@@ -101,6 +109,15 @@ export class ClinicalNotes implements OnInit {
       return;
     }
 
+    const consultation = this.consultations.find(
+      c => c.id === Number(this.noteForm.consultation)
+    );
+
+    if (!consultation || consultation.status !== 'IN_PROGRESS') {
+      alert('Clinical notes can only be added to ongoing consultations.');
+      return;
+    }
+
     this.saving = true;
 
     this.http.post(
@@ -119,7 +136,12 @@ export class ClinicalNotes implements OnInit {
 
       error: (err) => {
         console.error('Clinical Note creation error:', err);
-        alert('Unable to save clinical note.');
+
+        const message =
+          err.error?.consultation ||
+          'Unable to save clinical note.';
+
+        alert(message);
         this.saving = false;
       }
     });

@@ -1,3 +1,4 @@
+
 <div class="appointments-page">
 
     <div class="page-header">
@@ -12,23 +13,31 @@
 
         <div class="search-field">
             <label>Patient Name</label>
-            <input type="text" [(ngModel)]="searchName" placeholder="Search patient name...">
+            <input
+                type="text"
+                [(ngModel)]="searchName"
+                placeholder="Search patient name...">
         </div>
 
         <div class="search-field">
             <label>Appointment Date</label>
-            <input type="date" [(ngModel)]="searchDate">
+            <input
+                type="date"
+                [(ngModel)]="searchDate">
         </div>
-                        <div class="search-field">
+
+        <div class="search-field">
             <label>Appointment Status</label>
 
             <select [(ngModel)]="selectedStatus">
-                <option *ngFor="let status of statusOptions"
-                        [value]="status.value">
-                {{ status.label }}
+                <option
+                    *ngFor="let status of statusOptions"
+                    [value]="status.value">
+                    {{ status.label }}
                 </option>
             </select>
-            </div>
+        </div>
+
         <button class="search-btn" (click)="searchAppointments()">
             <i class="fa fa-search"></i>
             Search
@@ -55,11 +64,15 @@
             Unable to load appointments. Please try again.
         </div>
 
-        <div *ngIf="!loading && !error && appointments.length === 0" class="message">
+        <div
+            *ngIf="!loading && !error && appointments.length === 0"
+            class="message">
             No appointments found.
         </div>
 
-        <div class="table-wrapper" *ngIf="!loading && !error && appointments.length > 0">
+        <div
+            class="table-wrapper"
+            *ngIf="!loading && !error && appointments.length > 0">
 
             <table>
                 <thead>
@@ -71,6 +84,7 @@
                         <th>Booking Type</th>
                         <th>Status</th>
                         <th>Token</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
 
@@ -97,7 +111,9 @@
                         </td>
 
                         <td>
-                            <span class="status-badge" [ngClass]="appointment.status.toLowerCase()">
+                            <span
+                                class="status-badge"
+                                [ngClass]="appointment.status.toLowerCase()">
                                 {{ appointment.status_display }}
                             </span>
                         </td>
@@ -108,6 +124,34 @@
                             </span>
 
                             <span *ngIf="!appointment.token_number">—</span>
+                        </td>
+
+                        <td>
+                            <button
+                                *ngIf="appointment.status === 'CHECKED_IN'"
+                                class="start-consultation-btn"
+                                [disabled]="startingConsultationId === appointment.id"
+                                (click)="startConsultation(appointment)">
+
+                                {{
+                                    startingConsultationId === appointment.id
+                                    ? 'Starting...'
+                                    : 'Start Consultation'
+                                }}
+
+                            </button>
+
+                            <span
+                                *ngIf="appointment.status === 'IN_CONSULTATION'"
+                                class="consultation-started">
+                                Started
+                            </span>
+
+                            <span
+                                *ngIf="appointment.status !== 'CHECKED_IN'
+                                    && appointment.status !== 'IN_CONSULTATION'">
+                                —
+                            </span>
                         </td>
 
                     </tr>

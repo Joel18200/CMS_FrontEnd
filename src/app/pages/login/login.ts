@@ -1,5 +1,6 @@
+
 import { Component } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -10,7 +11,7 @@ import { Auth } from '../../core/services/auth';
 
 @Component({
   selector: 'app-login',
-  imports: [RouterLink, ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -19,6 +20,7 @@ export class Login {
   showPassword = false;
   loading = false;
   errorMessage = '';
+
   constructor(
     private fb: FormBuilder,
     private auth: Auth,
@@ -31,10 +33,11 @@ export class Login {
         Validators.minLength(6)
       ]]
     });
-  this.loginForm.reset({
-  username: '',
-  password: ''
-});
+
+    this.loginForm.reset({
+      username: '',
+      password: ''
+    });
   }
 
   onLogin() {
@@ -53,6 +56,7 @@ export class Login {
         this.auth.saveSession(response);
 
         const roleRoutes: Record<string, string> = {
+          admin: '/admin/dashboard',
           doctor: '/doctor/dashboard',
           receptionist: '/receptionist/dashboard',
           pharmacist: '/pharmacist/dashboard',
@@ -61,9 +65,11 @@ export class Login {
 
         const destination = roleRoutes[response.user.role];
 
-if (destination) {
-  this.router.navigateByUrl(destination, {replaceUrl: true});
-} else {
+        if (destination) {
+          this.router.navigateByUrl(destination, {
+            replaceUrl: true
+          });
+        } else {
           this.auth.logout();
           this.errorMessage = 'Your account has an unrecognized role.';
         }

@@ -1,0 +1,790 @@
+
+<div class="staff-page">
+
+  <div class="page-heading">
+    <div>
+      <p class="page-label">ADMINISTRATION</p>
+      <h1>Staff Management</h1>
+      <p class="page-description">
+        Manage clinic staff accounts, roles and access.
+      </p>
+    </div>
+
+    <button class="add-staff-btn" (click)="openAddModal()">
+      <i class="fa fa-plus"></i>
+      Add New Staff
+    </button>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert success-alert">
+      <i class="fa fa-check-circle"></i>
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage && !modalType) {
+    <div class="alert error-alert">
+      <i class="fa fa-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+  }
+
+  <section class="staff-card">
+
+    <div class="search-section">
+
+      <div class="search-box">
+        <i class="fa fa-search"></i>
+
+        <input
+          type="text"
+          placeholder="Search by name or username..."
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="searchStaff()"
+        />
+
+        @if (searchTerm) {
+          <button class="clear-btn" (click)="clearSearch()">
+            <i class="fa fa-times"></i>
+          </button>
+        }
+      </div>
+
+      <button class="search-btn" (click)="searchStaff()">
+        Search
+      </button>
+
+    </div>
+
+    <div class="table-heading">
+      <div>
+        <h3>Clinic Staff</h3>
+        <p>Registered staff members and their account status</p>
+      </div>
+
+      <button class="refresh-btn" (click)="loadStaff(searchTerm)">
+        <i class="fa fa-refresh"></i>
+        Refresh
+      </button>
+    </div>
+
+    @if (loading) {
+
+      <div class="state-message">
+        <i class="fa fa-spinner fa-spin"></i>
+        <p>Loading staff records...</p>
+      </div>
+
+    } @else if (errorMessage) {
+
+      <div class="state-message error-state">
+        <i class="fa fa-exclamation-circle"></i>
+        <p>{{ errorMessage }}</p>
+        <button (click)="loadStaff(searchTerm)">Try Again</button>
+      </div>
+
+    } @else if (staffList.length === 0) {
+
+      <div class="state-message">
+        <i class="fa fa-users"></i>
+        <h4>No staff members found</h4>
+        <p>Try another search or add a new staff member.</p>
+      </div>
+
+    } @else {
+
+      <div class="table-responsive">
+
+        <table class="staff-table">
+
+          <thead>
+            <tr>
+              <th>Staff Member</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (member of staffList; track member.id) {
+
+              <tr>
+
+                <td>
+                  <div class="staff-name">
+
+                    <div class="staff-avatar">
+                      {{ (member.first_name || member.username).charAt(0).toUpperCase() }}
+                    </div>
+
+                    <div>
+                      <strong>
+                        {{ member.full_name || (member.first_name + ' ' + member.last_name) }}
+                      </strong>
+                      <small>ID: {{ member.id }}</small>
+                    </div>
+
+                  </div>
+                </td>
+
+                <td>{{ member.username }}</td>
+
+                <td>{{ member.email || '—' }}</td>
+
+                <td>
+                  <span class="role-badge" [ngClass]="'role-' + member.role">
+                    {{ member.role.replace('_', ' ') | titlecase }}
+                  </span>
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.status-active]="member.is_active"
+                    [class.status-inactive]="!member.is_active"
+                  >
+                    <span class="status-dot"></span>
+                    {{ member.is_active ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      class="icon-btn view-btn"
+                      title="View details"
+                      (click)="openViewModal(member)"
+                    >
+                      <i class="fa fa-eye"></i>
+                    </button>
+
+                    @if (member.role !== 'admin') {
+
+                      <button
+                        class="icon-btn edit-btn"
+                        title="Edit staff"
+                        (click)="openEditModal(member)"
+                      >
+                        <i class="fa fa-pencil"></i>
+                      </button>
+
+                      <button
+                        class="icon-btn password-btn"
+                        title="Reset password"
+                        (click)="openResetModal(member)"
+                      >
+                        <i class="fa fa-key"></i>
+                      </button>
+
+                      <button
+                        class="icon-btn"
+                        [class.activate-btn]="!member.is_active"
+                        [class.deactivate-btn]="member.is_active"
+                        [title]="member.is_active ? 'Deactivate' : 'Activate'"
+                        (click)="toggleStaffStatus(member)"
+                      >
+                        <i
+                          class="fa"
+                          [ngClass]="member.is_active ? 'fa-ban' : 'fa-check'"
+                        ></i>
+                      </button>
+
+                    }
+
+                  </div>
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="table-footer">
+        Showing {{ staffList.length }} staff member(s)
+      </div>
+
+    }
+
+  </section>
+
+</div>
+
+
+<!-- MODALS -->
+
+@if (modalType) {
+
+  <div class="modal-backdrop" (click)="closeModal()">
+
+    <div class="staff-modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <div>
+          @if (modalType === 'add') {
+            <h2>Add New Staff</h2>
+            <p>Create a new clinic staff account.</p>
+          }
+
+          @if (modalType === 'edit') {
+            <h2>Edit Staff</h2>
+            <p>Update staff member details.</p>
+          }
+
+          @if (modalType === 'view') {
+            <h2>Staff Details</h2>
+            <p>View staff account information.</p>
+          }
+
+          @if (modalType === 'reset') {
+            <h2>Reset Password</h2>
+            <p>Set a new password for this staff account.</p>
+          }
+        </div>
+
+        <button class="close-btn" (click)="closeModal()">
+          <i class="fa fa-times"></i>
+        </button>
+
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert error-alert modal-alert">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <div class="modal-body">
+
+        <!-- ADD STAFF -->
+
+        @if (modalType === 'add') {
+
+          <form #createForm="ngForm" (ngSubmit)="createStaff()">
+
+            <div class="form-grid">
+
+              <div class="form-group full-width">
+                <label>Staff Role *</label>
+
+                <select
+                  name="role"
+                  [(ngModel)]="createData.role"
+                  (ngModelChange)="onRoleChange()"
+                  required
+                >
+                  <option value="doctor">Doctor</option>
+                  <option value="receptionist">Receptionist</option>
+                  <option value="pharmacist">Pharmacist</option>
+                  <option value="lab_technician">Lab Technician</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>First Name *</label>
+                <input
+                  type="text"
+                  name="first_name"
+                  [(ngModel)]="createData.first_name"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Last Name *</label>
+                <input
+                  type="text"
+                  name="last_name"
+                  [(ngModel)]="createData.last_name"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Username *</label>
+                <input
+                  type="text"
+                  name="username"
+                  [(ngModel)]="createData.username"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Email *</label>
+                <input
+                  type="email"
+                  name="email"
+                  [(ngModel)]="createData.email"
+                  required
+                />
+              </div>
+
+              <div class="form-group full-width">
+                <label>Temporary Password *</label>
+                <input
+                  type="password"
+                  name="password"
+                  [(ngModel)]="createData.password"
+                  required
+                />
+                <small>
+                  The password must satisfy Django's configured password validators.
+                </small>
+              </div>
+
+              @if (createData.role === 'doctor') {
+
+                <div class="form-divider full-width">
+                  Doctor Information
+                </div>
+
+                <div class="form-group">
+                  <label>Specialization *</label>
+                  <input
+                    type="text"
+                    name="specialization"
+                    [(ngModel)]="createData.specialization"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label>Qualification *</label>
+                  <input
+                    type="text"
+                    name="qualification"
+                    [(ngModel)]="createData.qualification"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label>Registration Number *</label>
+                  <input
+                    type="text"
+                    name="registration_number"
+                    [(ngModel)]="createData.registration_number"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label>Consultation Fee *</label>
+                  <input
+                    type="number"
+                    name="consultation_fee"
+                    [(ngModel)]="createData.consultation_fee"
+                    min="0"
+                    step="0.01"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label>Consultation Duration (minutes)</label>
+                  <input
+                    type="number"
+                    name="consultation_duration_minutes"
+                    [(ngModel)]="createData.consultation_duration_minutes"
+                    min="1"
+                  />
+                </div>
+
+                <!-- DOCTOR AVAILABILITY -->
+
+                <div class="form-divider full-width">
+                  Doctor Weekly Availability
+                </div>
+
+                <div class="form-group full-width">
+                  <label>Working Days *</label>
+
+                  <div class="working-days">
+
+                    @for (day of weekDays; track day.value) {
+
+                      <button
+                        type="button"
+                        class="working-day-btn"
+                        [class.selected]="isWorkingDaySelected(day.value)"
+                        [attr.aria-pressed]="isWorkingDaySelected(day.value)"
+                        (click)="toggleWorkingDay(day.value)"
+                      >
+                        {{ day.label }}
+                      </button>
+
+                    }
+
+                  </div>
+
+                  <small>
+                    Select all days the doctor works at the hospital.
+                  </small>
+                </div>
+
+                <div class="form-group">
+                  <label>Working Start Time *</label>
+
+                  <input
+                    type="time"
+                    name="scheduleStartTime"
+                    [(ngModel)]="scheduleStartTime"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label>Working End Time *</label>
+
+                  <input
+                    type="time"
+                    name="scheduleEndTime"
+                    [(ngModel)]="scheduleEndTime"
+                    required
+                  />
+                </div>
+
+                <div class="form-group full-width">
+                  <label>Schedule Effective From *</label>
+
+                  <input
+                    type="date"
+                    name="scheduleEffectiveFrom"
+                    [(ngModel)]="scheduleEffectiveFrom"
+                    required
+                  />
+
+                  <small>
+                    The doctor's weekly availability starts from this date.
+                  </small>
+                </div>
+
+              }
+
+            </div>
+
+            <div class="modal-actions">
+
+              <button
+                type="button"
+                class="cancel-btn"
+                (click)="closeModal()"
+                [disabled]="saving"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                class="primary-btn"
+                [disabled]="saving || createForm.invalid"
+              >
+                {{ saving ? 'Creating...' : 'Create Staff' }}
+              </button>
+
+            </div>
+
+          </form>
+
+        }
+
+        <!-- EDIT STAFF -->
+
+ 
+    @if (modalType === 'edit' && selectedStaff) {
+
+  <form #editForm="ngForm" (ngSubmit)="updateStaff()">
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Username</label>
+        <input [value]="selectedStaff.username" disabled />
+      </div>
+
+      <div class="form-group">
+        <label>First Name *</label>
+        <input
+          type="text"
+          name="edit_first_name"
+          [(ngModel)]="editData.first_name"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Last Name *</label>
+        <input
+          type="text"
+          name="edit_last_name"
+          [(ngModel)]="editData.last_name"
+          required
+        />
+      </div>
+
+      <div class="form-group full-width">
+        <label>Email *</label>
+        <input
+          type="email"
+          name="edit_email"
+          [(ngModel)]="editData.email"
+          required
+        />
+      </div>
+
+      @if (selectedStaff.role === 'doctor') {
+
+        <div class="form-divider full-width">
+          Doctor Weekly Availability
+        </div>
+
+        <div class="form-group full-width">
+
+          <label>Working Days *</label>
+
+          <div class="working-days">
+
+            @for (day of weekDays; track day.value) {
+
+              <button
+                type="button"
+                class="working-day-btn"
+                [class.selected]="isEditWorkingDaySelected(day.value)"
+                [attr.aria-pressed]="isEditWorkingDaySelected(day.value)"
+                (click)="toggleEditWorkingDay(day.value)"
+              >
+                {{ day.label }}
+              </button>
+
+            }
+
+          </div>
+
+          <small>
+            Select the doctor's working days.
+          </small>
+
+        </div>
+
+        <div class="form-group">
+          <label>Working Start Time *</label>
+
+          <input
+            type="time"
+            name="editScheduleStartTime"
+            [(ngModel)]="editScheduleStartTime"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Working End Time *</label>
+
+          <input
+            type="time"
+            name="editScheduleEndTime"
+            [(ngModel)]="editScheduleEndTime"
+            required
+          />
+        </div>
+
+        <div class="form-group full-width">
+          <label>Schedule Effective From *</label>
+
+          <input
+            type="date"
+            name="editScheduleEffectiveFrom"
+            [(ngModel)]="editScheduleEffectiveFrom"
+            required
+          />
+
+          <small>
+            Changes will apply from this date.
+          </small>
+        </div>
+
+      }
+
+    </div>
+
+    <div class="modal-actions">
+
+      <button
+        type="button"
+        class="cancel-btn"
+        (click)="closeModal()"
+        [disabled]="saving"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="submit"
+        class="primary-btn"
+        [disabled]="saving || editForm.invalid"
+      >
+        {{ saving ? 'Saving...' : 'Save Changes' }}
+      </button>
+
+    </div>
+
+  </form>
+
+}
+
+
+        <!-- VIEW STAFF -->
+
+        @if (modalType === 'view' && selectedStaff) {
+
+          <div class="staff-profile">
+
+            <div class="profile-avatar">
+              {{ (selectedStaff.first_name || selectedStaff.username).charAt(0).toUpperCase() }}
+            </div>
+
+            <h3>
+              {{ selectedStaff.full_name || selectedStaff.username }}
+            </h3>
+
+            <span class="role-badge" [ngClass]="'role-' + selectedStaff.role">
+              {{ selectedStaff.role.replace('_', ' ') | titlecase }}
+            </span>
+
+            <div class="profile-details">
+
+              <div>
+                <span>Staff ID</span>
+                <strong>{{ selectedStaff.id }}</strong>
+              </div>
+
+              <div>
+                <span>Username</span>
+                <strong>{{ selectedStaff.username }}</strong>
+              </div>
+
+              <div>
+                <span>Email</span>
+                <strong>{{ selectedStaff.email || '—' }}</strong>
+              </div>
+
+              <div>
+                <span>First Name</span>
+                <strong>{{ selectedStaff.first_name || '—' }}</strong>
+              </div>
+
+              <div>
+                <span>Last Name</span>
+                <strong>{{ selectedStaff.last_name || '—' }}</strong>
+              </div>
+
+              <div>
+                <span>Account Status</span>
+                <strong
+                  [class.active-text]="selectedStaff.is_active"
+                  [class.inactive-text]="!selectedStaff.is_active"
+                >
+                  {{ selectedStaff.is_active ? 'Active' : 'Inactive' }}
+                </strong>
+              </div>
+
+              <div>
+                <span>Date Joined</span>
+                <strong>
+                  {{ selectedStaff.date_joined ? (selectedStaff.date_joined | date:'mediumDate') : '—' }}
+                </strong>
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="modal-actions">
+            <button class="cancel-btn" (click)="closeModal()">
+              Close
+            </button>
+          </div>
+
+        }
+
+        <!-- RESET PASSWORD -->
+
+        @if (modalType === 'reset' && selectedStaff) {
+
+          <div class="reset-user-info">
+            <i class="fa fa-user-circle"></i>
+
+            <div>
+              <strong>{{ selectedStaff.full_name || selectedStaff.username }}</strong>
+              <small>{{ selectedStaff.username }}</small>
+            </div>
+          </div>
+
+          <form #passwordForm="ngForm" (ngSubmit)="resetPassword()">
+
+            <div class="form-group">
+              <label>New Password *</label>
+
+              <input
+                type="password"
+                name="new_password"
+                [(ngModel)]="newPassword"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Confirm New Password *</label>
+
+              <input
+                type="password"
+                name="confirm_password"
+                [(ngModel)]="confirmPassword"
+                required
+              />
+            </div>
+
+            <div class="modal-actions">
+
+              <button
+                type="button"
+                class="cancel-btn"
+                (click)="closeModal()"
+                [disabled]="saving"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                class="primary-btn"
+                [disabled]="saving || passwordForm.invalid"
+              >
+                {{ saving ? 'Resetting...' : 'Reset Password' }}
+              </button>
+
+            </div>
+
+          </form>
+
+        }
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

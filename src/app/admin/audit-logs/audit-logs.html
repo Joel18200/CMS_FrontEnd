@@ -1,0 +1,178 @@
+
+<div class="audit-page">
+
+  <!-- Page Heading -->
+  <div class="page-heading">
+    <div>
+      <span class="page-eyebrow">ADMINISTRATION</span>
+      <h1>Audit Logs</h1>
+      <p>Monitor and review staff activities across the clinic.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadAuditLogs()" [disabled]="loading">
+      <span class="refresh-icon">↻</span>
+      {{ loading ? 'Refreshing...' : 'Refresh Logs' }}
+    </button>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-card">
+    <div class="summary-icon">📋</div>
+
+    <div class="summary-content">
+      <span>Total Recorded Activities</span>
+      <h2>{{ auditLogs.length }}</h2>
+      <p>Activities recorded in the audit log</p>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-section">
+
+    <div class="filter-heading">
+      <div>
+        <h2>Activity History</h2>
+        <p>Search and filter recorded activities.</p>
+      </div>
+
+      <span class="result-count">
+        {{ filteredLogs.length }} results
+      </span>
+    </div>
+
+    <div class="filter-controls">
+
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+
+        <input
+          type="text"
+          placeholder="Search username, description or action..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilters()"
+        />
+      </div>
+
+      <select
+        [(ngModel)]="selectedAction"
+        (ngModelChange)="applyFilters()"
+      >
+        <option value="all">All Activities</option>
+
+        @for (action of availableActions; track action) {
+          <option [value]="action">
+            {{ getActionLabel(action) }}
+          </option>
+        }
+      </select>
+
+      <button class="clear-btn" (click)="clearFilters()">
+        Clear Filters
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="state-container">
+      <div class="loader"></div>
+      <p>Loading audit logs...</p>
+    </div>
+  }
+
+  <!-- Error -->
+  @else if (errorMessage) {
+    <div class="state-container error-state">
+      <div class="state-icon">⚠</div>
+      <h3>Unable to load audit logs</h3>
+      <p>{{ errorMessage }}</p>
+      <button class="retry-btn" (click)="loadAuditLogs()">
+        Try Again
+      </button>
+    </div>
+  }
+
+  <!-- Empty -->
+  @else if (filteredLogs.length === 0) {
+    <div class="state-container empty-state">
+      <div class="state-icon">📭</div>
+
+      @if (auditLogs.length === 0) {
+        <h3>No activities recorded yet</h3>
+        <p>Staff activities will appear here when they are recorded.</p>
+      } @else {
+        <h3>No matching activities</h3>
+        <p>Try changing your search or filter criteria.</p>
+
+        <button class="retry-btn" (click)="clearFilters()">
+          Clear Filters
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Audit Table -->
+  @else {
+    <div class="table-container">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ACTIVITY</th>
+            <th>PERFORMED BY</th>
+            <th>TARGET USER</th>
+            <th>DESCRIPTION</th>
+            <th>DATE & TIME</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (log of filteredLogs; track log.id) {
+            <tr>
+
+              <td>
+                <span
+                  class="action-badge"
+                  [ngClass]="getActionClass(log.action)"
+                >
+                  {{ log.action_display || log.action }}
+                </span>
+              </td>
+
+              <td>
+                <div class="user-cell">
+                  <div class="user-avatar">
+                    {{ (log.performed_by_username || '?').charAt(0).toUpperCase() }}
+                  </div>
+
+                  <span>{{ log.performed_by_username || 'System' }}</span>
+                </div>
+              </td>
+
+              <td>
+                {{ log.target_username || '—' }}
+              </td>
+
+              <td>
+                <span class="description">
+                  {{ log.description || 'No description available' }}
+                </span>
+              </td>
+
+              <td>
+                <div class="date-cell">
+                  <span>{{ formatDate(log.timestamp) }}</span>
+                  <small>{{ formatTime(log.timestamp) }}</small>
+                </div>
+              </td>
+
+            </tr>
+          }
+        </tbody>
+      </table>
+
+    </div>
+  }
+
+</div>
