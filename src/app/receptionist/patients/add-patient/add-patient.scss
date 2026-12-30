@@ -1,0 +1,471 @@
+:host {
+  display: block;
+  min-width: 0;
+  color: #243b42;
+
+  --teal: #076b76;
+  --teal-dark: #05545d;
+  --muted: #526973;
+  --border: #dbe5e8;
+}
+
+/* ===============================
+   PAGE LAYOUT
+================================ */
+
+.registration-page {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px 0 32px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 22px;
+}
+
+.page-header h1 {
+  font-size: clamp(24px, 3vw, 32px);
+  color: var(--teal-dark);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.page-header p,
+.section-title p,
+.success-card p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ===============================
+   REGISTRATION CARD
+================================ */
+
+.registration-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+
+  box-shadow: 0 8px 30px rgba(26, 65, 76, 0.10);
+
+  overflow: hidden;
+}
+
+.form-section,
+.form-footer {
+  padding: 25px 30px;
+}
+
+.form-section + .form-section,
+.form-footer {
+  border-top: 1px solid #e8eff1;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.section-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  color: var(--teal);
+  background: #e9f5f5;
+
+  border-radius: 12px;
+  font-size: 20px;
+}
+
+.section-title h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+/* ===============================
+   FORM FIELDS
+================================ */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 22px;
+}
+
+.field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.required {
+  color: #b42318;
+}
+
+.optional {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+
+  padding: 10px 12px;
+
+  border: 1px solid #cbdadd;
+  border-radius: 8px;
+
+  color: #253c43;
+  background: #ffffff;
+
+  outline: none;
+  box-shadow: none;
+
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  font-size: 14px;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(7, 107, 118, 0.12);
+}
+
+.field input.invalid,
+.field select.invalid,
+.field textarea.invalid {
+  border-color: #c0392b;
+}
+
+.field input:disabled,
+.field select:disabled,
+.field textarea:disabled {
+  background: #f5f8f8;
+}
+
+/* ===============================
+   VALIDATION
+================================ */
+
+.field-error {
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 6px 0 0;
+}
+
+/* ===============================
+   PHONE SEARCH
+================================ */
+
+.phone-search {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.phone-search input {
+  flex: 1;
+}
+
+/* ===============================
+   BUTTONS
+================================ */
+
+.primary-btn,
+.outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 43px;
+  padding: 10px 17px;
+
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.primary-btn {
+  background: var(--teal);
+  color: #ffffff;
+}
+
+.primary-btn:hover:not(:disabled) {
+  background: var(--teal-dark);
+}
+
+.outline-btn {
+  background: #ffffff;
+  color: var(--teal-dark);
+}
+
+.outline-btn:hover:not(:disabled) {
+  background: #eef8f8;
+}
+
+.primary-btn:focus-visible,
+.outline-btn:focus-visible {
+  outline: 3px solid #75b9c0;
+  outline-offset: 2px;
+}
+
+.primary-btn:disabled,
+.outline-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.primary-btn.small,
+.outline-btn.small {
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+/* ===============================
+   NOTIFICATION MESSAGES
+================================ */
+
+.notice,
+.lookup-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  padding: 12px 14px;
+  margin-top: 15px;
+
+  border-radius: 8px;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.notice.positive {
+  background: #eaf6ee;
+  color: #1d6c39;
+}
+
+.notice.warning {
+  background: #fff6e4;
+  color: #80540b;
+}
+
+.notice.error {
+  background: #fcebe9;
+  color: #9e241a;
+}
+
+.lookup-status {
+  background: #eef5f6;
+  color: var(--teal-dark);
+}
+
+/* ===============================
+   EXISTING PATIENT RESULTS
+================================ */
+
+.existing-results {
+  margin-top: 14px;
+}
+
+.match-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 14px 0;
+  border-bottom: 1px solid #e5edef;
+}
+
+.match-info {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  overflow-wrap: anywhere;
+}
+
+.match-info small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.match-actions,
+.footer-actions,
+.success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.address-field {
+  margin-top: 16px;
+}
+
+/* ===============================
+   FORM FOOTER
+================================ */
+
+.form-footer {
+  background: #f8fbfb;
+}
+
+.form-footer .notice {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.footer-actions {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* ===============================
+   SUCCESS SCREEN
+================================ */
+
+.success-card {
+  text-align: center;
+  padding: 38px 26px;
+}
+
+.success-icon {
+  margin: 0 auto 18px;
+
+  color: #23834d;
+  background: #e8f6ed;
+
+  width: 72px;
+  height: 72px;
+
+  border-radius: 50%;
+
+  display: grid;
+  place-items: center;
+
+  font-size: 32px;
+}
+
+.success-card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.patient-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  max-width: 400px;
+  margin: 24px auto;
+  padding: 20px;
+
+  background: #f0f7f8;
+  border-radius: 12px;
+
+  overflow-wrap: anywhere;
+}
+
+.patient-summary small {
+  color: var(--muted);
+}
+
+.patient-number {
+  font-size: 30px;
+  color: var(--teal-dark);
+}
+
+.success-actions {
+  justify-content: center;
+}
+
+/* ===============================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 690px) {
+
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .form-section,
+  .form-footer {
+    padding: 20px 16px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .phone-search,
+  .match-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .phone-search .outline-btn {
+    width: 100%;
+  }
+
+  .match-actions > button,
+  .footer-actions > button,
+  .success-actions > button {
+    flex: 1 1 140px;
+  }
+
+}

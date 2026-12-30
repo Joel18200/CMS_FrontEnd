@@ -1,1 +1,590 @@
-<p>dashboard works!</p>
+<section class="dashboard-page">
+
+  <!-- Dashboard header -->
+
+  <header class="page-header">
+
+    <div>
+
+      <h1>Receptionist Dashboard</h1>
+
+      <p>
+        Daily appointments, patient activity and billing reports.
+      </p>
+
+    </div>
+
+
+    <!-- Date filter and report actions -->
+
+    <div class="report-controls">
+
+      <div class="date-field">
+
+        <label for="reportDate">
+          Report date
+        </label>
+
+        <input id="reportDate"
+               type="date"
+               [value]="selectedDate"
+               (change)="onDateChange($any($event.target).value)">
+
+      </div>
+
+
+      <button type="button"
+              class="btn outline"
+              (click)="goToday()"
+              [disabled]="loading && selectedDate === getTodayDate()">
+
+        Today
+
+      </button>
+
+
+      <button type="button"
+              class="btn outline"
+              (click)="loadReport()"
+              [disabled]="loading">
+
+        <i class="fa fa-refresh" aria-hidden="true"></i>
+
+        Refresh
+
+      </button>
+
+
+      <button type="button"
+              class="btn primary"
+              (click)="downloadReport()"
+              [disabled]="!report || loading || labLoading">
+
+        <i class="fa fa-download" aria-hidden="true"></i>
+
+        Export CSV
+
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <!-- Quick actions -->
+
+  <nav class="quick-actions"
+       aria-label="Quick actions">
+
+    <a routerLink="/receptionist/patients/add">
+
+      <i class="fa fa-user-plus"
+         aria-hidden="true"></i>
+
+      Register Patient
+
+    </a>
+
+
+    <a routerLink="/receptionist/appointments/add">
+
+      <i class="fa fa-calendar-plus-o"
+         aria-hidden="true"></i>
+
+      Book Appointment
+
+    </a>
+
+
+    <a routerLink="/receptionist/consultations">
+
+      <i class="fa fa-list-ol"
+         aria-hidden="true"></i>
+
+      Consultation Queue
+
+    </a>
+
+
+    <a routerLink="/receptionist/billing">
+
+      <i class="fa fa-credit-card"
+         aria-hidden="true"></i>
+
+      Billing
+
+    </a>
+
+  </nav>
+
+
+  <!-- Loading -->
+
+  <p *ngIf="loading"
+     class="state"
+     role="status">
+
+    Loading daily report...
+
+  </p>
+
+
+  <!-- Error -->
+
+  <div *ngIf="!loading && errorMessage"
+       class="state error"
+       role="alert">
+
+    {{ errorMessage }}
+
+    <button type="button"
+            class="btn outline"
+            (click)="loadReport()">
+
+      Retry
+
+    </button>
+
+  </div>
+
+
+  <!-- Daily report -->
+
+  <ng-container *ngIf="!loading && report as r">
+
+    <div class="report-heading">
+
+      <h2>
+
+        {{ r.date | date:'EEEE, dd MMMM yyyy' }}
+
+      </h2>
+
+      <small *ngIf="lastUpdated">
+
+        Updated {{ lastUpdated | date:'shortTime' }}
+
+      </small>
+
+    </div>
+
+
+    <!-- Summary cards -->
+
+    <div class="summary-grid">
+
+      <article class="stat-card">
+
+        <span class="stat-icon">
+
+          <i class="fa fa-calendar"
+             aria-hidden="true"></i>
+
+        </span>
+
+        <span>Total appointments</span>
+
+        <strong>
+
+          {{ r.total_appointments }}
+
+        </strong>
+
+      </article>
+
+
+      <article class="stat-card">
+
+        <span class="stat-icon">
+
+          <i class="fa fa-users"
+             aria-hidden="true"></i>
+
+        </span>
+
+        <span>Patients registered</span>
+
+        <strong>
+
+          {{ r.patients_registered }}
+
+        </strong>
+
+      </article>
+
+
+      <article class="stat-card">
+
+        <span class="stat-icon">
+
+          <i class="fa fa-ticket"
+             aria-hidden="true"></i>
+
+        </span>
+
+        <span>Tokens issued</span>
+
+        <strong>
+
+          {{ r.check_ins }}
+
+        </strong>
+
+      </article>
+
+
+      <article class="stat-card">
+
+        <span class="stat-icon">
+
+          <i class="fa fa-check-circle"
+             aria-hidden="true"></i>
+
+        </span>
+
+        <span>Completed appointments</span>
+
+        <strong>
+
+          {{ r.appointments_by_status.COMPLETED }}
+
+        </strong>
+
+      </article>
+
+    </div>
+
+
+    <div class="report-grid">
+
+      <!-- Appointment status chart -->
+
+      <section class="panel">
+
+        <header class="panel-header">
+
+          <h2>Appointment Status</h2>
+
+          <small>
+
+            {{ r.total_appointments }} total
+
+          </small>
+
+        </header>
+
+
+        <div class="status-list">
+
+          <div class="status-row"
+               *ngFor="let status of statuses">
+
+            <span class="status-name">
+
+              <span class="dot"
+                    [style.background]="status.color">
+              </span>
+
+              {{ status.label }}
+
+            </span>
+
+
+            <div class="bar-track"
+                 aria-hidden="true">
+
+              <div class="bar"
+                   [style.width.%]="statusPercent(status.key)"
+                   [style.background]="status.color">
+
+              </div>
+
+            </div>
+
+
+            <strong>
+
+              {{ statusCount(status.key) }}
+
+            </strong>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- Consultation payment summary -->
+
+      <section class="panel">
+
+        <header class="panel-header">
+
+          <h2>Consultation Payments</h2>
+
+        </header>
+
+
+        <div class="payment-content">
+
+          <div class="amount">
+
+            <span>Successful payment amount</span>
+
+            <strong>
+
+              {{ r.payments.successful_total | currency:'INR':'symbol':'1.2-2' }}
+
+            </strong>
+
+          </div>
+
+
+          <div class="payment-row">
+
+            <span>Successful payments</span>
+
+            <strong>
+
+              {{ r.payments.successful_count }}
+
+            </strong>
+
+          </div>
+
+
+          <div class="payment-row">
+
+            <span>Awaiting successful payment</span>
+
+            <strong class="pending">
+
+              {{ r.payments.appointments_awaiting_payment }}
+
+            </strong>
+
+          </div>
+
+
+          <div class="payment-row">
+
+            <span>Failed payment records</span>
+
+            <strong class="failed">
+
+              {{ r.payments.failed_count }}
+
+            </strong>
+
+          </div>
+
+
+          <small>
+
+            Amounts relate to the selected appointment date,
+            not the date cash was received.
+            Laboratory payments are separate.
+
+          </small>
+
+
+          <a class="text-link"
+             routerLink="/receptionist/billing">
+
+            Open Billing
+
+          </a>
+
+        </div>
+
+      </section>
+
+    </div>
+
+
+    <!-- Doctor-wise report -->
+
+    <section class="panel doctor-panel">
+
+      <header class="panel-header">
+
+        <h2>Doctor-wise Report</h2>
+
+        <small>{{ r.doctors.length }} doctors</small>
+
+      </header>
+
+
+      <div *ngIf="!r.doctors.length"
+           class="empty">
+
+        No doctor appointments for this date.
+
+      </div>
+
+
+      <div class="table-wrap"
+           *ngIf="r.doctors.length">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>Doctor</th>
+              <th>Employee ID</th>
+              <th>Appointments</th>
+              <th>Tokens issued</th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            <tr *ngFor="let d of r.doctors">
+
+              <td>
+
+                <strong>
+
+                  {{ doctorName(d.doctor_id, d.employee_id) }}
+
+                </strong>
+
+              </td>
+
+              <td>
+
+                {{ d.employee_id }}
+
+              </td>
+
+              <td>
+
+                {{ d.appointments }}
+
+              </td>
+
+              <td>
+
+                {{ d.tokens_issued }}
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </ng-container>
+
+
+  <!-- Laboratory billing summary -->
+
+  <section class="panel lab-panel">
+
+    <header class="panel-header">
+
+      <div>
+
+        <h2>Laboratory Bills</h2>
+
+        <small>
+
+          Bills created on {{ selectedDate | date:'dd MMM yyyy' }}
+          (UTC), showing current bill status.
+
+        </small>
+
+      </div>
+
+
+      <a class="text-link"
+         routerLink="/receptionist/billing">
+
+        Open Billing
+
+      </a>
+
+    </header>
+
+
+    <div *ngIf="labLoading"
+         class="empty"
+         role="status">
+
+      Loading laboratory bill statistics...
+
+    </div>
+
+
+    <div *ngIf="!labLoading && labError"
+         class="empty error"
+         role="alert">
+
+      {{ labError }}
+
+    </div>
+
+
+    <div *ngIf="!labLoading && lab as l"
+         class="lab-grid">
+
+      <div>
+
+        <span>Bills created</span>
+
+        <strong>{{ l.total }}</strong>
+
+      </div>
+
+      <div>
+
+        <span>Paid</span>
+
+        <strong class="paid">
+
+          {{ l.paid }}
+
+        </strong>
+
+      </div>
+
+      <div>
+
+        <span>Unpaid</span>
+
+        <strong class="pending">
+
+          {{ l.unpaid }}
+
+        </strong>
+
+      </div>
+
+      <div>
+
+        <span>Cancelled</span>
+
+        <strong>
+
+          {{ l.cancelled }}
+
+        </strong>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</section>

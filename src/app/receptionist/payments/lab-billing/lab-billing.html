@@ -1,0 +1,797 @@
+<section class="lab-billing">
+
+  <header class="lab-header">
+
+    <div>
+      <h2>Laboratory Billing</h2>
+
+      <p>
+        Generate bills from ordered tests and record laboratory payments.
+      </p>
+    </div>
+
+    <button class="btn outline"
+            type="button"
+            (click)="load()"
+            [disabled]="loading || saving">
+
+      <i class="fa fa-refresh" aria-hidden="true"></i>
+
+      {{ loading ? 'Loading...' : 'Refresh' }}
+
+    </button>
+
+  </header>
+
+
+  <!-- Summary cards -->
+
+  <div class="summary-grid">
+
+    <article>
+
+      <span>Unbilled tests</span>
+
+      <strong>
+        {{ loading || error ? '—' : totalOrders }}
+      </strong>
+
+    </article>
+
+    <article>
+
+      <span>Unpaid lab bills</span>
+
+      <strong>
+        {{ loading || error ? '—' : unpaidCount }}
+      </strong>
+
+    </article>
+
+    <article>
+
+      <span>Paid lab bills</span>
+
+      <strong>
+        {{ loading || error ? '—' : paidCount }}
+      </strong>
+
+    </article>
+
+  </div>
+
+
+  <section class="records-panel">
+
+    <!-- Sub tabs -->
+
+    <div class="subtabs"
+         aria-label="Laboratory billing sections">
+
+      <button type="button"
+              [class.active]="view === 'orders'"
+              (click)="setView('orders')">
+
+        Unbilled Orders
+
+      </button>
+
+      <button type="button"
+              [class.active]="view === 'bills'"
+              (click)="setView('bills')">
+
+        Lab Bills &amp; Payments
+
+      </button>
+
+    </div>
+
+
+    <!-- Filters -->
+
+    <div class="filters">
+
+      <label>
+
+        Search
+
+        <input type="search"
+               [(ngModel)]="search"
+               (ngModelChange)="page=1"
+               [placeholder]="view === 'orders'
+                 ? 'Patient, doctor, test or consultation'
+                 : 'Bill ID, consultation, order ID or test'">
+
+      </label>
+
+      <label *ngIf="view === 'bills'">
+
+        Bill status
+
+        <select [(ngModel)]="statusFilter"
+                (ngModelChange)="page=1">
+
+          <option value="">All statuses</option>
+          <option value="UNPAID">Unpaid</option>
+          <option value="PAID">Paid</option>
+          <option value="CANCELLED">Cancelled</option>
+
+        </select>
+
+      </label>
+
+      <button type="button"
+              class="btn outline"
+              (click)="search=''; statusFilter=''; page=1">
+
+        Clear
+
+      </button>
+
+    </div>
+
+
+    <!-- Loading -->
+
+    <div *ngIf="loading"
+         class="state"
+         role="status">
+
+      Loading laboratory records...
+
+    </div>
+
+
+    <!-- Error -->
+
+    <div *ngIf="error && !loading"
+         class="notice error"
+         role="alert">
+
+      {{ error }}
+
+      <button type="button"
+              class="btn outline"
+              (click)="load()">
+
+        Retry
+
+      </button>
+
+    </div>
+
+
+    <ng-container *ngIf="!loading && !error">
+
+      <div *ngIf="!count" class="state">
+
+        {{ view === 'orders'
+          ? 'No unbilled laboratory orders found.'
+          : 'No matching laboratory bills.' }}
+
+      </div>
+
+
+      <!-- Unbilled laboratory orders -->
+
+      <div *ngIf="view === 'orders' && count"
+           class="table-wrap">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Tests ordered</th>
+              <th>Estimated total</th>
+              <th>Action</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let group of pageGroups">
+
+              <td>
+
+                <strong>{{ group.patientName }}</strong>
+
+                <small>
+                  {{ group.patientNumber }}
+                  · Consultation #{{ group.consultationId }}
+                </small>
+
+              </td>
+
+              <td>
+                {{ group.doctorName }}
+              </td>
+
+              <td>
+
+                <div *ngFor="let order of group.orders">
+
+                  {{ order.test_name }}
+
+                  <small>
+                    Order #{{ order.order_id }}
+                    · {{ order.price | currency:'INR' }}
+                  </small>
+
+                </div>
+
+              </td>
+
+              <td>
+
+                <strong>
+                  {{ groupTotal(group) | currency:'INR' }}
+                </strong>
+
+              </td>
+
+              <td>
+
+                <button type="button"
+                        class="btn primary"
+                        (click)="openCreate(group)"
+                        [disabled]="saving">
+
+                  Generate Bill
+
+                </button>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <!-- Laboratory bills -->
+
+      <div *ngIf="view === 'bills' && count"
+           class="table-wrap">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Bill</th>
+              <th>Consultation</th>
+              <th>Tests</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let bill of pageBills">
+
+              <td>
+
+                <strong>#{{ bill.id }}</strong>
+
+                <small>
+                  {{ bill.created_at | date:'dd MMM yyyy, h:mm a' }}
+                </small>
+
+              </td>
+
+              <td>
+                #{{ bill.consultation }}
+              </td>
+
+              <td>
+
+                <div *ngFor="let item of bill.items">
+
+                  {{ item.lab_test_name }}
+
+                  <small>
+                    Order #{{ item.lab_order }}
+                    · {{ format(item.lab_order_status) }}
+                  </small>
+
+                </div>
+
+              </td>
+
+              <td>
+
+                <strong>
+                  {{ bill.total_amount | currency:'INR' }}
+                </strong>
+
+              </td>
+
+              <td>
+
+                <span class="badge"
+                      [class.paid]="bill.status === 'PAID'"
+                      [class.cancelled]="bill.status === 'CANCELLED'">
+
+                  {{ format(bill.status) }}
+
+                </span>
+
+              </td>
+
+              <td>
+
+                <button type="button"
+                        class="btn"
+                        [class.primary]="bill.status === 'UNPAID'"
+                        [class.outline]="bill.status !== 'UNPAID'"
+                        (click)="openBill(bill.id)"
+                        [disabled]="saving">
+
+                  {{ bill.status === 'PAID'
+                    ? 'View Receipt'
+                    : 'View Bill' }}
+
+                </button>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <!-- Pagination -->
+
+      <footer *ngIf="count"
+              class="pagination">
+
+        <span>
+
+          {{ count }}
+          {{ view === 'orders' ? 'consultations' : 'bills' }}
+
+        </span>
+
+        <div class="actions">
+
+          <label>
+
+            Rows
+
+            <select [(ngModel)]="pageSize"
+                    (ngModelChange)="page=1">
+
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="20">20</option>
+              <option [ngValue]="50">50</option>
+
+            </select>
+
+          </label>
+
+          <button type="button"
+                  class="btn outline"
+                  (click)="page=page-1"
+                  [disabled]="page<=1">
+
+            Previous
+
+          </button>
+
+          <span>
+            Page {{ page }} of {{ totalPages }}
+          </span>
+
+          <button type="button"
+                  class="btn outline"
+                  (click)="page=page+1"
+                  [disabled]="page>=totalPages">
+
+            Next
+
+          </button>
+
+        </div>
+
+      </footer>
+
+    </ng-container>
+
+  </section>
+
+</section>
+
+
+<!-- Laboratory billing modal -->
+
+<dialog #labDialog
+        class="lab-dialog"
+        aria-labelledby="labDialogTitle"
+        (cancel)="onCancel($event)">
+
+  <header class="dialog-header">
+
+    <h2 id="labDialogTitle">
+
+      {{ mode === 'create'
+        ? 'Generate Laboratory Bill'
+        : 'Laboratory Bill & Receipt' }}
+
+    </h2>
+
+    <button type="button"
+            class="close-btn"
+            aria-label="Close"
+            (click)="close()"
+            [disabled]="saving">
+
+      &times;
+
+    </button>
+
+  </header>
+
+
+  <div class="dialog-body">
+
+    <p *ngIf="modalError"
+       class="notice error"
+       role="alert">
+
+      {{ modalError }}
+
+    </p>
+
+    <p *ngIf="detailLoading"
+       class="state"
+       role="status">
+
+      Verifying bill and payment...
+
+    </p>
+
+
+    <!-- Generate bill -->
+
+    <ng-container *ngIf="mode === 'create' && group as g">
+
+      <div class="patient">
+
+        <strong>{{ g.patientName }}</strong>
+
+        <small>
+          {{ g.patientNumber }}
+          · Consultation #{{ g.consultationId }}
+        </small>
+
+        <span>{{ g.doctorName }}</span>
+
+      </div>
+
+      <p>
+        Select tests from this consultation to include in the bill.
+      </p>
+
+      <label class="test-option"
+             *ngFor="let order of g.orders">
+
+        <input type="checkbox"
+               [checked]="checkedIds.has(order.order_id)"
+               (change)="toggleOrder(order.order_id, $any($event.target).checked)"
+               [disabled]="saving">
+
+        <span>
+
+          {{ order.test_name }}
+
+          <small>Order #{{ order.order_id }}</small>
+
+        </span>
+
+        <strong>
+          {{ order.price | currency:'INR' }}
+        </strong>
+
+      </label>
+
+      <div class="total">
+
+        <span>Estimated total</span>
+
+        <strong>{{ selectedTotal | currency:'INR' }}</strong>
+
+      </div>
+
+      <div class="dialog-actions">
+
+        <button type="button"
+                class="btn outline"
+                (click)="close()"
+                [disabled]="saving">
+
+          Cancel
+
+        </button>
+
+        <button type="button"
+                class="btn primary"
+                (click)="create()"
+                [disabled]="!canCreate">
+
+          {{ saving ? 'Generating...' : 'Generate Bill' }}
+
+        </button>
+
+      </div>
+
+    </ng-container>
+
+
+    <!-- View generated bill -->
+
+    <ng-container *ngIf="mode === 'bill' && !detailLoading">
+
+      <ng-container *ngIf="selectedBill as b">
+
+        <div class="patient">
+
+          <strong>Lab Bill #{{ b.id }}</strong>
+
+          <small>
+
+            Consultation #{{ b.consultation }}
+            · {{ b.created_at | date:'medium' }}
+
+          </small>
+
+          <ng-container *ngIf="group as g">
+
+            <span>
+
+              {{ g.patientName }}
+              · {{ g.patientNumber }}
+              · {{ g.doctorName }}
+
+            </span>
+
+          </ng-container>
+
+          <small *ngIf="!group">
+
+            Verify the consultation and order IDs against
+            the patient's bill.
+
+          </small>
+
+          <span class="badge"
+                [class.paid]="b.status === 'PAID'"
+                [class.cancelled]="b.status === 'CANCELLED'">
+
+            {{ format(b.status) }}
+
+          </span>
+
+        </div>
+
+
+        <h3>Bill items</h3>
+
+        <table class="breakdown">
+
+          <tbody>
+
+            <tr *ngFor="let item of b.items">
+
+              <td>
+
+                {{ item.lab_test_name }}
+
+                <small>Order #{{ item.lab_order }}</small>
+
+              </td>
+
+              <td>
+
+                {{ item.unit_price | currency:'INR' }}
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+        <div class="total">
+
+          <span>Backend bill total</span>
+
+          <strong>
+
+            {{ b.total_amount | currency:'INR' }}
+
+          </strong>
+
+        </div>
+
+
+        <!-- Payment receipt -->
+
+        <ng-container *ngIf="receipt as r">
+
+          <h3>Recorded payment #{{ r.id }}</h3>
+
+          <table class="breakdown">
+
+            <tbody>
+
+              <tr>
+                <td>Amount</td>
+                <td>{{ r.amount | currency:'INR' }}</td>
+              </tr>
+
+              <tr>
+                <td>Status</td>
+                <td>{{ format(r.payment_status) }}</td>
+              </tr>
+
+              <tr>
+                <td>Method</td>
+                <td>{{ format(r.payment_method) }}</td>
+              </tr>
+
+              <tr>
+                <td>Reference</td>
+                <td>{{ r.transaction_reference || '—' }}</td>
+              </tr>
+
+              <tr>
+                <td>Paid at</td>
+
+                <td>
+
+                  {{ r.paid_at
+                    ? (r.paid_at | date:'medium')
+                    : '—' }}
+
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </ng-container>
+
+
+        <!-- Record payment -->
+
+        <form *ngIf="b.status === 'UNPAID' && receiptVerified &&
+                     (!receipt || receipt.payment_status === 'FAILED')"
+              (ngSubmit)="collect()">
+
+          <label>
+
+            Payment method
+
+            <select name="method"
+                    [(ngModel)]="method"
+                    (ngModelChange)="confirmed=false"
+                    [disabled]="saving">
+
+              <option value="CASH">Cash</option>
+              <option value="CARD">Card</option>
+              <option value="UPI">UPI</option>
+              <option value="ONLINE">Online</option>
+
+            </select>
+
+          </label>
+
+          <label *ngIf="method !== 'CASH'">
+
+            Transaction reference
+            {{ method === 'ONLINE' ? '*' : '(optional)' }}
+
+            <input name="reference"
+                   [(ngModel)]="reference"
+                   (ngModelChange)="confirmed=false"
+                   maxlength="100"
+                   [required]="method === 'ONLINE'"
+                   [disabled]="saving">
+
+          </label>
+
+          <label class="confirm">
+
+            <input type="checkbox"
+                   name="confirmed"
+                   [(ngModel)]="confirmed"
+                   [disabled]="saving">
+
+            I verified the correct patient bill and confirm
+            the displayed amount has been received.
+
+          </label>
+
+          <div class="dialog-actions">
+
+            <button type="button"
+                    class="btn outline"
+                    (click)="close()"
+                    [disabled]="saving">
+
+              Close
+
+            </button>
+
+            <button type="submit"
+                    class="btn primary"
+                    [disabled]="!canPay">
+
+              {{ saving ? 'Recording...' : 'Record Payment' }}
+
+            </button>
+
+          </div>
+
+        </form>
+
+
+        <p *ngIf="paymentMatches"
+           class="notice">
+
+          Payment recorded. Laboratory staff may start the
+          paid, ordered tests using their existing Start Test action.
+
+        </p>
+
+      </ng-container>
+
+
+      <div class="dialog-actions"
+           *ngIf="!selectedBill ||
+                  selectedBill.status !== 'UNPAID' ||
+                  !receiptVerified ||
+                  (receipt && receipt.payment_status !== 'FAILED')">
+
+        <button type="button"
+                class="btn outline"
+                (click)="refreshBill()"
+                [disabled]="saving">
+
+          Refresh Bill
+
+        </button>
+
+        <button type="button"
+                class="btn primary"
+                (click)="close()"
+                [disabled]="saving">
+
+          Close
+
+        </button>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+
+</dialog>

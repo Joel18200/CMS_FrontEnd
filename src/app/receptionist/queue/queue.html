@@ -1,1 +1,452 @@
-<p>queue works!</p>
+<section class="queue-page">
+
+  <header class="page-header">
+
+    <div>
+      <h1>Consultations</h1>
+
+      <p>
+        Monitor today's patient queue and consultation progress.
+      </p>
+    </div>
+
+    <div class="actions">
+
+      <a routerLink="/receptionist/appointments"
+         class="btn outline">
+        Appointments
+      </a>
+
+      <button type="button"
+              class="btn primary"
+              (click)="loadQueue()"
+              [disabled]="refreshing">
+
+        <i class="fa fa-refresh" aria-hidden="true"></i>
+
+        {{ refreshing ? 'Refreshing...' : 'Refresh' }}
+
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <!-- Summary cards -->
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <span>Total tokens</span>
+      <strong>{{ queue.length }}</strong>
+    </div>
+
+    <div class="summary-card waiting">
+      <span>Waiting</span>
+      <strong>{{ count('WAITING') }}</strong>
+    </div>
+
+    <div class="summary-card consultation">
+      <span>In consultation</span>
+      <strong>{{ count('IN_CONSULTATION') }}</strong>
+    </div>
+
+    <div class="summary-card completed">
+      <span>Completed</span>
+      <strong>{{ count('COMPLETED') }}</strong>
+    </div>
+
+  </div>
+
+
+  <!-- Consultation queue -->
+
+  <section class="panel">
+
+    <div class="panel-header">
+
+      <div>
+
+        <h2>Consultation Queue</h2>
+
+        <small>
+          {{ lastUpdated
+            ? 'Updated ' + (lastUpdated | date:'shortTime')
+            : 'Not yet refreshed' }}
+          · Refreshes every 15 seconds
+        </small>
+
+      </div>
+
+      <small>{{ filtered.length }} matching records</small>
+
+    </div>
+
+
+    <!-- Filters -->
+
+    <div class="filters">
+
+      <div class="field">
+
+        <label for="queueSearch">Search</label>
+
+        <input id="queueSearch"
+               type="search"
+               [(ngModel)]="search"
+               (ngModelChange)="resetPage()"
+               placeholder="Patient, patient number or token">
+
+      </div>
+
+
+      <div class="field">
+
+        <label for="queueDoctor">Doctor</label>
+
+        <select id="queueDoctor"
+                [(ngModel)]="doctorFilter"
+                (ngModelChange)="resetPage()">
+
+          <option [ngValue]="null">All doctors</option>
+
+          <option *ngFor="let doctor of doctors"
+                  [ngValue]="doctor.id">
+            {{ doctor.name }}
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <div class="field">
+
+        <label for="queueStatus">Status</label>
+
+        <select id="queueStatus"
+                [(ngModel)]="statusFilter"
+                (ngModelChange)="resetPage()">
+
+          <option value="">All statuses</option>
+
+          <option *ngFor="let status of statuses"
+                  [value]="status">
+            {{ format(status) }}
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <button type="button"
+              class="btn outline"
+              (click)="clearFilters()">
+        Clear
+      </button>
+
+    </div>
+
+
+    <!-- Loading -->
+
+    <div *ngIf="loading"
+         class="state"
+         role="status">
+
+      Loading consultation queue...
+
+    </div>
+
+
+    <!-- Error -->
+
+    <div *ngIf="!loading && errorMessage"
+         class="notice"
+         role="alert">
+
+      {{ errorMessage }}
+
+      <button type="button"
+              class="btn outline"
+              (click)="loadQueue()"
+              [disabled]="refreshing">
+        Retry
+      </button>
+
+    </div>
+
+
+    <ng-container *ngIf="!loading && lastUpdated">
+
+      <div *ngIf="!filtered.length"
+           class="state">
+
+        {{ queue.length
+          ? 'No matching patients found.'
+          : 'No patients have been checked in today.' }}
+
+      </div>
+
+
+      <!-- Queue table -->
+
+      <div *ngIf="filtered.length"
+           class="table-wrap">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Token</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Check-in time</th>
+              <th>Consultation status</th>
+              <th>Action</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let item of pageRows; trackBy: trackToken">
+
+              <td>
+
+                <strong class="token">
+                  {{ item.token }}
+                </strong>
+
+              </td>
+
+              <td>
+
+                <strong>{{ item.patient_name }}</strong>
+
+                <small>
+                  {{ item.patient_number }} · #{{ item.appointment_id }}
+                </small>
+
+              </td>
+
+              <td>
+                {{ item.doctorName }}
+              </td>
+
+              <td>
+                {{ item.checked_in_at | date:'shortTime' }}
+              </td>
+
+              <td>
+
+                <span class="badge"
+                      [ngClass]="statusClass(item.displayStatus)">
+
+                  {{ format(item.displayStatus) }}
+
+                </span>
+
+              </td>
+
+              <td>
+
+                <button type="button"
+                        class="btn small outline"
+                        (click)="openDetails(item)">
+
+                  View
+
+                </button>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <!-- Pagination -->
+
+      <footer *ngIf="filtered.length"
+              class="pagination">
+
+        <span>
+          Showing {{ firstRecord }}–{{ lastRecord }}
+          of {{ filtered.length }}
+        </span>
+
+        <div class="actions">
+
+          <label for="queuePageSize">Rows</label>
+
+          <select id="queuePageSize"
+                  [(ngModel)]="pageSize"
+                  (ngModelChange)="resetPage()">
+
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="20">20</option>
+            <option [ngValue]="50">50</option>
+
+          </select>
+
+          <button type="button"
+                  class="btn small outline"
+                  (click)="changePage(page - 1)"
+                  [disabled]="page <= 1">
+            Previous
+          </button>
+
+          <span>
+            Page {{ page }} of {{ totalPages }}
+          </span>
+
+          <button type="button"
+                  class="btn small outline"
+                  (click)="changePage(page + 1)"
+                  [disabled]="page >= totalPages">
+            Next
+          </button>
+
+        </div>
+
+      </footer>
+
+    </ng-container>
+
+  </section>
+
+</section>
+
+
+<!-- Patient queue details modal -->
+
+<dialog #tokenDialog
+        class="token-dialog"
+        aria-labelledby="tokenTitle"
+        (cancel)="$event.preventDefault(); closeDetails()">
+
+  <header class="dialog-header">
+
+    <h2 id="tokenTitle">Patient Queue Details</h2>
+
+    <button type="button"
+            class="close-btn"
+            aria-label="Close"
+            (click)="closeDetails()">
+      &times;
+    </button>
+
+  </header>
+
+
+  <div class="dialog-body">
+
+    <ng-container *ngIf="selected as item; else unavailable">
+
+      <div class="token-banner">
+
+        <div>
+          <small>Queue token</small>
+          <strong>{{ item.token }}</strong>
+        </div>
+
+        <span class="badge"
+              [ngClass]="statusClass(item.displayStatus)">
+
+          {{ format(item.displayStatus) }}
+
+        </span>
+
+      </div>
+
+
+      <div class="detail-grid">
+
+        <div>
+          <small>Patient</small>
+          <strong>{{ item.patient_name }}</strong>
+        </div>
+
+        <div>
+          <small>Patient number</small>
+          <strong>{{ item.patient_number }}</strong>
+        </div>
+
+        <div>
+          <small>Doctor</small>
+          <strong>{{ item.doctorName }}</strong>
+        </div>
+
+        <div>
+          <small>Appointment ID</small>
+          <strong>#{{ item.appointment_id }}</strong>
+        </div>
+
+        <div>
+          <small>Queue date</small>
+          <strong>{{ item.queue_date | date:'dd MMM yyyy' }}</strong>
+        </div>
+
+        <div>
+          <small>Check-in time</small>
+          <strong>{{ item.checked_in_at | date:'shortTime' }}</strong>
+        </div>
+
+        <div>
+          <small>Appointment status</small>
+          <strong>{{ format(item.appointmentStatus) }}</strong>
+        </div>
+
+        <div>
+          <small>Recorded token status</small>
+          <strong>{{ format(item.status) }}</strong>
+        </div>
+
+        <div>
+          <small>Called at</small>
+
+          <strong>
+            {{ item.called_at
+              ? (item.called_at | date:'shortTime')
+              : 'Not recorded' }}
+          </strong>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+
+
+    <ng-template #unavailable>
+
+      <p class="state">
+        This token is no longer in the current queue.
+      </p>
+
+    </ng-template>
+
+
+    <div class="dialog-actions">
+
+      <button type="button"
+              class="btn primary"
+              (click)="closeDetails()">
+
+        Close
+
+      </button>
+
+    </div>
+
+  </div>
+
+</dialog>

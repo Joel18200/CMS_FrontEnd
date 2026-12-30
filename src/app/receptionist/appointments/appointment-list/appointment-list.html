@@ -1,1 +1,801 @@
-<p>appointment-list works!</p>
+<section class="appointment-page">
+
+  <header class="page-header">
+    <div>
+      <h1>Appointment Management</h1>
+      <p>View, reschedule and manage patient appointments.</p>
+    </div>
+
+    <a routerLink="/receptionist/appointments/add"
+       class="btn primary">
+      <i class="fa fa-calendar-plus-o"></i>
+      Book Appointment
+    </a>
+  </header>
+
+  <!-- Summary cards -->
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <span>Total appointments</span>
+      <strong>{{ appointments.length }}</strong>
+    </div>
+
+    <div class="summary-card">
+      <span>Awaiting payment</span>
+      <strong>{{ count('PAYMENT_PENDING') }}</strong>
+    </div>
+
+    <div class="summary-card">
+      <span>Booked</span>
+      <strong>{{ count('BOOKED') }}</strong>
+    </div>
+
+    <div class="summary-card">
+      <span>Checked in</span>
+      <strong>{{ count('CHECKED_IN') }}</strong>
+    </div>
+
+  </div>
+
+  <section class="panel">
+
+    <div class="panel-header">
+
+      <div>
+        <h2>Appointment Records</h2>
+        <small>
+          {{ filteredAppointments.length }} matching appointment(s)
+        </small>
+      </div>
+
+      <button type="button"
+              class="btn outline"
+              (click)="loadAppointments()"
+              [disabled]="loading || busy">
+        <i class="fa fa-refresh"></i> Refresh
+      </button>
+
+    </div>
+
+    <!-- Filters -->
+
+    <div class="filters">
+
+      <div class="field">
+        <label for="search">Search</label>
+
+        <input id="search"
+               type="search"
+               [(ngModel)]="searchTerm"
+               (ngModelChange)="resetPage()"
+               placeholder="Patient, doctor, ID or token">
+      </div>
+
+      <div class="field">
+
+        <label for="status">Status</label>
+
+        <select id="status"
+                [(ngModel)]="statusFilter"
+                (ngModelChange)="resetPage()">
+
+          <option value="">All statuses</option>
+
+          <option *ngFor="let status of statuses"
+                  [value]="status">
+            {{ formatStatus(status) }}
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="field">
+
+        <label for="filterDate">Appointment date</label>
+
+        <input id="filterDate"
+               type="date"
+               [(ngModel)]="dateFilter"
+               (ngModelChange)="resetPage()">
+
+      </div>
+
+      <div class="field">
+
+        <label for="filterType">Booking type</label>
+
+        <select id="filterType"
+                [(ngModel)]="bookingTypeFilter"
+                (ngModelChange)="resetPage()">
+
+          <option value="">All types</option>
+          <option value="WALK_IN">Walk-in</option>
+          <option value="ADVANCE">Advance</option>
+
+        </select>
+
+      </div>
+
+      <button type="button"
+              class="btn outline"
+              (click)="clearFilters()">
+        Clear
+      </button>
+
+    </div>
+
+    <!-- Loading and error states -->
+
+    <div *ngIf="loading" class="state" role="status">
+      Loading appointments...
+    </div>
+
+    <div *ngIf="!loading && errorMessage"
+         class="state error"
+         role="alert">
+
+      {{ errorMessage }}
+
+      <button type="button"
+              class="btn outline"
+              (click)="loadAppointments()">
+        Retry
+      </button>
+
+    </div>
+
+    <div *ngIf="!loading && !errorMessage &&
+                !filteredAppointments.length"
+         class="state">
+      No matching appointments found.
+    </div>
+
+    <!-- Appointment table -->
+
+    <ng-container *ngIf="!loading && !errorMessage &&
+                         filteredAppointments.length">
+
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Date &amp; time</th>
+              <th>Status</th>
+              <th>Token</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let a of pageAppointments">
+
+              <td>
+                <strong>{{ a.patient_name }}</strong>
+                <small>{{ a.patient_number }} · #{{ a.id }}</small>
+              </td>
+
+              <td>
+                <strong>{{ a.doctor_name }}</strong>
+                <small>{{ a.doctor_employee_id }}</small>
+              </td>
+
+              <td>
+
+                {{ a.appointment_date | date:'dd MMM yyyy' }}
+
+                <small>
+                  {{ formatTime(a.appointment_time) }} ·
+                  {{ formatStatus(a.booking_type) }}
+                </small>
+
+              </td>
+
+              <td>
+
+                <span class="badge"
+                      [ngClass]="statusClass(a.status)">
+                  {{ formatStatus(a.status) }}
+                </span>
+
+              </td>
+
+              <td>
+
+                <button *ngIf="a.token; else noToken"
+                        type="button"
+                        class="btn small outline"
+                        (click)="openAppointment(a,'token')"
+                        [disabled]="busy">
+
+                  {{ a.token }}
+
+                </button>
+
+                <ng-template #noToken>—</ng-template>
+
+              </td>
+
+              <td>
+
+                <div class="actions">
+
+                  <!-- View appointment -->
+
+                  <button type="button"
+                          class="btn small outline"
+                          (click)="openAppointment(a)"
+                          [disabled]="busy">
+                    View
+                  </button>
+
+                  <!-- Reschedule -->
+
+                  <button *ngIf="canReschedule(a)"
+                          type="button"
+                          class="btn small outline"
+                          (click)="openAppointment(a,'reschedule')"
+                          [disabled]="busy">
+                    Reschedule
+                  </button>
+
+                  <!-- Cancel -->
+
+                  <button *ngIf="canCancel(a)"
+                          type="button"
+                          class="btn small danger-outline"
+                          (click)="openAppointment(a,'cancel')"
+                          [disabled]="busy">
+                    Cancel
+                  </button>
+
+                  <!-- Navigate to billing -->
+
+                  <button *ngIf="canCollectPayment(a); else paidAction"
+                          type="button"
+                          class="btn small primary"
+                          [routerLink]="['/receptionist/billing']"
+                          [queryParams]="{ appointment: a.id }"
+                          [disabled]="busy">
+                    Collect Payment
+                  </button>
+
+                  <!-- View recorded payment -->
+
+                  <ng-template #paidAction>
+
+                    <button type="button"
+                            class="btn small outline"
+                            (click)="openAppointment(a,'paymentDetails')"
+                            [disabled]="busy">
+                      View Payment
+                    </button>
+
+                  </ng-template>
+
+                  <!-- Check-in -->
+
+                  <button *ngIf="a.status === 'BOOKED'"
+                          type="button"
+                          class="btn small success"
+                          (click)="checkIn(a)"
+                          [disabled]="busy || !canCheckIn(a)"
+                          [title]="canCheckIn(a)
+                            ? 'Check in patient'
+                            : 'Check-in is only on the appointment date'">
+
+                    {{ checkingInId === a.id
+                        ? 'Processing...' : 'Check-in' }}
+
+                  </button>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Pagination -->
+
+      <footer class="pagination">
+
+        <span>
+          Showing {{ firstRecord }}–{{ lastRecord }}
+          of {{ filteredAppointments.length }}
+        </span>
+
+        <div class="actions">
+
+          <label for="pageSize">Rows</label>
+
+          <select id="pageSize"
+                  [(ngModel)]="pageSize"
+                  (ngModelChange)="resetPage()">
+
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="20">20</option>
+            <option [ngValue]="50">50</option>
+
+          </select>
+
+          <button type="button"
+                  class="btn small outline"
+                  (click)="changePage(currentPage-1)"
+                  [disabled]="currentPage === 1">
+            Previous
+          </button>
+
+          <span>Page {{ currentPage }} of {{ totalPages }}</span>
+
+          <button type="button"
+                  class="btn small outline"
+                  (click)="changePage(currentPage+1)"
+                  [disabled]="currentPage === totalPages">
+            Next
+          </button>
+
+        </div>
+
+      </footer>
+
+    </ng-container>
+
+  </section>
+
+</section>
+
+
+<!-- Appointment modal -->
+
+<dialog #appointmentDialog
+        class="appointment-dialog"
+        aria-labelledby="dialogTitle"
+        (cancel)="onDialogCancel($event)">
+
+  <header class="dialog-header">
+
+    <h2 id="dialogTitle">{{ dialogTitle }}</h2>
+
+    <button type="button"
+            class="close-btn"
+            aria-label="Close"
+            (click)="closeModal()"
+            [disabled]="busy">
+      &times;
+    </button>
+
+  </header>
+
+  <div class="dialog-body">
+
+    <div *ngIf="detailLoading"
+         class="state"
+         role="status">
+      Loading appointment...
+    </div>
+
+    <div *ngIf="modalError"
+         class="notice error"
+         role="alert">
+      {{ modalError }}
+    </div>
+
+    <ng-container *ngIf="!detailLoading && selectedAppointment as a">
+
+      <!-- Patient information -->
+
+      <div class="patient-banner">
+
+        <div>
+
+          <small>
+            Appointment #{{ a.id }} · {{ a.patient_number }}
+          </small>
+
+          <strong>{{ a.patient_name }}</strong>
+
+          <span>{{ a.doctor_name }}</span>
+
+        </div>
+
+        <span class="badge"
+              [ngClass]="statusClass(a.status)">
+          {{ formatStatus(a.status) }}
+        </span>
+
+      </div>
+
+      <!-- Appointment information -->
+
+      <div class="detail-grid">
+
+        <div>
+
+          <small>Appointment date</small>
+
+          <strong>
+            {{ a.appointment_date | date:'dd MMM yyyy' }}
+          </strong>
+
+        </div>
+
+        <div>
+          <small>Time</small>
+          <strong>{{ formatTime(a.appointment_time) }}</strong>
+        </div>
+
+        <div>
+          <small>Booking type</small>
+          <strong>{{ formatStatus(a.booking_type) }}</strong>
+        </div>
+
+        <div>
+          <small>Token</small>
+          <strong>{{ a.token || 'Not issued' }}</strong>
+        </div>
+
+        <div class="full" *ngIf="a.cancellation_reason">
+          <small>Cancellation reason</small>
+          <strong>{{ a.cancellation_reason }}</strong>
+        </div>
+
+      </div>
+
+      <!-- View appointment actions -->
+
+      <div *ngIf="mode === 'view'"
+           class="dialog-actions">
+
+        <button type="button"
+                class="btn outline"
+                (click)="closeModal()"
+                [disabled]="busy">
+          Close
+        </button>
+
+        <button *ngIf="canReschedule(a)"
+                type="button"
+                class="btn outline"
+                (click)="switchMode('reschedule')"
+                [disabled]="busy">
+          Reschedule
+        </button>
+
+        <button *ngIf="canCancel(a)"
+                type="button"
+                class="btn danger-outline"
+                (click)="switchMode('cancel')"
+                [disabled]="busy">
+          Cancel Appointment
+        </button>
+
+        <!-- Redirect to billing page -->
+
+        <button *ngIf="canCollectPayment(a)"
+                type="button"
+                class="btn primary"
+                [routerLink]="['/receptionist/billing']"
+                [queryParams]="{ appointment: a.id }"
+                [disabled]="busy">
+          Collect Payment
+        </button>
+
+        <button type="button"
+                class="btn outline"
+                (click)="switchMode('paymentDetails')"
+                [disabled]="busy">
+          View Payment
+        </button>
+
+        <button *ngIf="canCheckIn(a)"
+                type="button"
+                class="btn success"
+                (click)="checkIn(a)"
+                [disabled]="busy">
+          Check-in
+        </button>
+
+        <button *ngIf="a.token"
+                type="button"
+                class="btn outline"
+                (click)="switchMode('token')"
+                [disabled]="busy">
+          View Token
+        </button>
+
+      </div>
+
+
+      <!-- Reschedule form -->
+
+      <form *ngIf="mode === 'reschedule'"
+            class="subform"
+            (ngSubmit)="confirmReschedule()">
+
+        <p class="notice">
+          Patient, doctor and booking type remain unchanged.
+          Select a new available appointment slot.
+        </p>
+
+        <div class="field">
+
+          <label for="rescheduleDate">
+            New appointment date *
+          </label>
+
+          <input id="rescheduleDate"
+                 type="date"
+                 name="rescheduleDate"
+                 [ngModel]="rescheduleDate"
+                 (ngModelChange)="rescheduleDate=$event; loadRescheduleSlots()"
+                 [attr.min]="today"
+                 [readOnly]="a.booking_type === 'WALK_IN'"
+                 [disabled]="busy"
+                 required>
+
+          <small *ngIf="a.booking_type === 'WALK_IN'">
+            Walk-in appointments are restricted to today.
+          </small>
+
+        </div>
+
+        <div class="slot-heading">
+
+          <strong>Available time slots</strong>
+
+          <button type="button"
+                  class="btn small outline"
+                  (click)="loadRescheduleSlots()"
+                  [disabled]="slotLoading || busy">
+            Refresh slots
+          </button>
+
+        </div>
+
+        <p *ngIf="slotLoading" class="hint">
+          Loading slots...
+        </p>
+
+        <p *ngIf="slotError" class="notice error">
+          {{ slotError }}
+        </p>
+
+        <p *ngIf="slotsLoaded && !availableSlots.length"
+           class="notice">
+          No other available slots. Choose another date.
+        </p>
+
+        <div *ngIf="availableSlots.length"
+             class="slots">
+
+          <button *ngFor="let slot of availableSlots"
+                  type="button"
+                  class="slot"
+                  [class.selected]="rescheduleTime === slot"
+                  [attr.aria-pressed]="rescheduleTime === slot"
+                  (click)="selectRescheduleTime(slot)"
+                  [disabled]="busy">
+
+            {{ formatTime(slot) }}
+
+          </button>
+
+        </div>
+
+        <div class="dialog-actions">
+
+          <button type="button"
+                  class="btn outline"
+                  (click)="switchMode('view')"
+                  [disabled]="busy">
+            Back
+          </button>
+
+          <button type="submit"
+                  class="btn primary"
+                  [disabled]="busy || slotLoading || !rescheduleTime">
+
+            {{ saving ? 'Saving...' : 'Confirm Reschedule' }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+
+      <!-- Cancellation form -->
+
+      <form *ngIf="mode === 'cancel'"
+            class="subform"
+            (ngSubmit)="confirmCancellation()">
+
+        <p class="notice warning">
+          Cancelling frees the slot and cancels any issued queue token.
+          A recorded payment is not automatically refunded.
+        </p>
+
+        <div class="field">
+
+          <label for="cancelReason">
+            Cancellation reason *
+          </label>
+
+          <textarea id="cancelReason"
+                    name="cancelReason"
+                    [(ngModel)]="cancellationReason"
+                    maxlength="500"
+                    rows="3"
+                    [disabled]="busy"
+                    placeholder="Enter cancellation reason"
+                    required>
+          </textarea>
+
+          <small>{{ cancellationReason.length }}/500 characters</small>
+
+        </div>
+
+        <div class="dialog-actions">
+
+          <button type="button"
+                  class="btn outline"
+                  (click)="switchMode('view')"
+                  [disabled]="busy">
+            Keep Appointment
+          </button>
+
+          <button type="submit"
+                  class="btn danger"
+                  [disabled]="busy || !cancellationReason.trim()">
+
+            {{ saving ? 'Cancelling...' : 'Confirm Cancellation' }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+
+      <!-- View payment details -->
+
+      <div *ngIf="mode === 'paymentDetails'"
+           class="subform">
+
+        <p *ngIf="paymentLoading" class="hint">
+          Loading payment...
+        </p>
+
+        <div *ngIf="paymentDetails as payment">
+
+          <div class="receipt">
+
+            <small>Recorded amount</small>
+
+            <strong>
+              {{ payment.amount | currency:'INR':'symbol':'1.2-2' }}
+            </strong>
+
+            <span class="badge"
+                  [ngClass]="statusClass(payment.payment_status)">
+
+              {{ formatStatus(payment.payment_status) }}
+
+            </span>
+
+          </div>
+
+          <div class="detail-grid">
+
+            <div>
+
+              <small>Payment method</small>
+
+              <strong>
+                {{ formatStatus(payment.payment_method) }}
+              </strong>
+
+            </div>
+
+            <div>
+
+              <small>Transaction reference</small>
+
+              <strong>
+                {{ payment.transaction_reference || '—' }}
+              </strong>
+
+            </div>
+
+            <div class="full">
+
+              <small>Paid at</small>
+
+              <strong>
+                {{ payment.paid_at
+                   ? (payment.paid_at | date:'medium') : '—' }}
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="dialog-actions">
+
+          <button type="button"
+                  class="btn outline"
+                  (click)="switchMode('view')">
+            Back
+          </button>
+
+          <button type="button"
+                  class="btn primary"
+                  (click)="closeModal()">
+            Close
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- Token display -->
+
+      <div *ngIf="mode === 'token'"
+           class="subform">
+
+        <div class="receipt">
+
+          <small>Queue token</small>
+
+          <strong>
+            {{ generatedToken || a.token || 'Not available' }}
+          </strong>
+
+          <span>{{ a.doctor_name }}</span>
+
+        </div>
+
+        <p *ngIf="a.status === 'CANCELLED'"
+           class="notice warning">
+          This appointment and its queue token are cancelled.
+        </p>
+
+        <div class="dialog-actions">
+
+          <button type="button"
+                  class="btn outline"
+                  (click)="switchMode('view')">
+            Back
+          </button>
+
+          <button type="button"
+                  class="btn primary"
+                  (click)="closeModal()">
+            Close
+          </button>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+
+</dialog>

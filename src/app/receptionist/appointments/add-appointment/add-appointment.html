@@ -1,1 +1,727 @@
-<p>add-appointment works!</p>
+<section class="booking-page">
+
+  <!-- Page Header -->
+
+  <header class="page-header">
+
+    <div>
+
+      <h1>Book Appointment</h1>
+
+      <p>
+        Choose a patient, doctor and available consultation slot.
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn outline"
+      (click)="cancel()"
+      [disabled]="loading">
+
+      <i class="fa fa-arrow-left" aria-hidden="true"></i>
+
+      Appointments
+
+    </button>
+
+  </header>
+
+  <ng-container *ngIf="!createdAppointment; else successScreen">
+
+    <form
+      [formGroup]="appointmentForm"
+      (ngSubmit)="submitAppointment()"
+      novalidate>
+
+      <div class="booking-grid">
+
+        <div class="panel">
+
+          <!-- =====================================
+               PATIENT SELECTION
+          ====================================== -->
+
+          <section class="form-section">
+
+            <div class="section-title">
+
+              <i class="fa fa-user-o"></i>
+
+              <h2>Patient</h2>
+
+            </div>
+
+            <!-- Selected Patient -->
+
+            <div
+              *ngIf="selectedPatient as p; else patientLookup"
+              class="selected-patient">
+
+              <div>
+
+                <strong>
+                  {{ p.first_name }} {{ p.last_name }}
+                </strong>
+
+                <small>
+                  {{ p.patient_number }} · {{ p.phone_number }}
+                </small>
+
+              </div>
+
+              <button
+                type="button"
+                class="btn outline small"
+                (click)="changePatient()"
+                [disabled]="loading">
+
+                Change
+
+              </button>
+
+            </div>
+
+            <!-- Patient Search -->
+
+            <ng-template #patientLookup>
+
+              <label for="patientSearch">
+
+                Find a registered patient *
+
+              </label>
+
+              <div class="search-row">
+
+                <input
+                  id="patientSearch"
+                  type="search"
+                  [formControl]="patientSearch"
+                  placeholder="Phone, name or patient ID"
+                  (keydown.enter)="$event.preventDefault(); searchPatients()">
+
+                <button
+                  type="button"
+                  class="btn primary"
+                  (click)="searchPatients()"
+                  [disabled]="loading || loadingPatients">
+
+                  {{ loadingPatients
+                    ? 'Searching...'
+                    : 'Search' }}
+
+                </button>
+
+              </div>
+
+              <p
+                class="notice error"
+                *ngIf="patientError"
+                role="alert">
+
+                {{ patientError }}
+
+              </p>
+
+              <p
+                class="hint"
+                *ngIf="loadingPatients">
+
+                Loading patients...
+
+              </p>
+
+              <p
+                class="hint"
+                *ngIf="patientSearched && patientResults.length === 0">
+
+                No matching patients found.
+
+              </p>
+
+              <!-- Patient Search Results -->
+
+              <div
+                class="results"
+                *ngIf="patientResults.length">
+
+                <p class="hint">
+
+                  {{ patientResults.length }} match(es).
+                  Select the correct patient.
+
+                </p>
+
+                <button
+                  type="button"
+                  class="patient-result"
+                  *ngFor="let p of patientResults | slice:0:20"
+                  (click)="selectPatient(p)"
+                  [disabled]="loading">
+
+                  <span>
+
+                    <strong>
+                      {{ p.first_name }} {{ p.last_name }}
+                    </strong>
+
+                    <small>
+
+                      {{ p.patient_number }}
+                      · {{ p.phone_number }}
+                      · DOB {{ p.date_of_birth | date:'dd MMM yyyy' }}
+
+                    </small>
+
+                  </span>
+
+                  <i
+                    class="fa fa-chevron-right"
+                    aria-hidden="true">
+                  </i>
+
+                </button>
+
+                <p
+                  *ngIf="patientResults.length > 20"
+                  class="hint">
+
+                  Showing first 20 matches.
+                  Refine your search.
+
+                </p>
+
+              </div>
+
+              <a
+                class="register-link"
+                routerLink="/receptionist/patients/add">
+
+                New patient? Register Patient
+
+              </a>
+
+            </ng-template>
+
+            <small class="field-error">
+
+              {{ fieldError('patient') }}
+
+            </small>
+
+          </section>
+
+          <!-- =====================================
+               DOCTOR SELECTION
+          ====================================== -->
+
+          <section class="form-section">
+
+            <div class="section-title">
+
+              <i class="fa fa-stethoscope"></i>
+
+              <h2>Doctor</h2>
+
+            </div>
+
+            <label for="doctor">
+
+              Select consulting doctor *
+
+            </label>
+
+            <select
+              id="doctor"
+              formControlName="doctor"
+              [class.invalid]="fieldError('doctor')">
+
+              <option value="">
+
+                {{ loadingDoctors
+                  ? 'Loading doctors...'
+                  : 'Select doctor' }}
+
+              </option>
+
+              <option
+                *ngFor="let doctor of doctors"
+                [value]="doctor.id">
+
+                {{ doctor.doctor_name }}
+                — {{ doctor.specialization }}
+
+              </option>
+
+            </select>
+
+            <small class="field-error">
+
+              {{ fieldError('doctor') }}
+
+            </small>
+
+            <div
+              *ngIf="doctorError"
+              class="notice error">
+
+              {{ doctorError }}
+
+              <button
+                type="button"
+                class="btn outline small"
+                (click)="loadDoctors()"
+                [disabled]="loadingDoctors">
+
+                Retry
+
+              </button>
+
+            </div>
+
+            <p
+              *ngIf="!loadingDoctors && !doctorError && doctors.length === 0"
+              class="hint">
+
+              No doctors are currently accepting bookings.
+
+            </p>
+
+            <!-- Doctor Information -->
+
+            <div
+              *ngIf="selectedDoctor as doctor"
+              class="doctor-info">
+
+              <div>
+
+                <small>Specialization</small>
+
+                <strong>
+                  {{ doctor.specialization }}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <small>Consultation fee</small>
+
+                <strong>
+                  {{ doctor.consultation_fee | currency:'INR':'symbol':'1.2-2' }}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <small>Slot duration</small>
+
+                <strong>
+                  {{ doctor.consultation_duration_minutes }} min
+                </strong>
+
+              </div>
+
+            </div>
+
+          </section>
+
+          <!-- =====================================
+               APPOINTMENT SCHEDULE
+          ====================================== -->
+
+          <section class="form-section">
+
+            <div class="section-title">
+
+              <i class="fa fa-calendar"></i>
+
+              <h2>Appointment schedule</h2>
+
+            </div>
+
+            <div class="date-grid">
+
+              <!-- Booking Type -->
+
+              <div>
+
+                <label for="bookingType">
+
+                  Booking type *
+
+                </label>
+
+                <select
+                  id="bookingType"
+                  formControlName="booking_type">
+
+                  <option value="ADVANCE">
+
+                    Advance booking
+
+                  </option>
+
+                  <option value="WALK_IN">
+
+                    Walk-in
+
+                  </option>
+
+                </select>
+
+                <small class="field-error">
+
+                  {{ fieldError('booking_type') }}
+
+                </small>
+
+              </div>
+
+              <!-- Appointment Date -->
+
+              <div>
+
+                <label for="appointmentDate">
+
+                  Appointment date *
+
+                </label>
+
+                <input
+                  id="appointmentDate"
+                  type="date"
+                  formControlName="appointment_date"
+                  [attr.min]="today"
+                  [readOnly]="isWalkIn"
+                  [class.invalid]="fieldError('appointment_date')">
+
+                <small
+                  *ngIf="isWalkIn"
+                  class="hint">
+
+                  Walk-in bookings are for today.
+
+                </small>
+
+                <small class="field-error">
+
+                  {{ fieldError('appointment_date') }}
+
+                </small>
+
+              </div>
+
+            </div>
+
+            <!-- Available Slots Header -->
+
+            <div class="slots-header">
+
+              <label>Available time slots *</label>
+
+              <button
+                type="button"
+                class="btn outline small"
+                (click)="loadAvailableSlots()"
+                [disabled]="!selectedDoctor || loadingSlots || loading">
+
+                <i class="fa fa-refresh"></i>
+
+                Refresh slots
+
+              </button>
+
+            </div>
+
+            <p
+              class="hint"
+              *ngIf="!selectedDoctor">
+
+              Select a doctor and date to see available slots.
+
+            </p>
+
+            <p
+              class="hint"
+              *ngIf="loadingSlots"
+              role="status">
+
+              Loading available slots...
+
+            </p>
+
+            <!-- Slot Error -->
+
+            <div
+              class="notice error"
+              *ngIf="slotError"
+              role="alert">
+
+              {{ slotError }}
+
+            </div>
+
+            <!-- No Slots -->
+
+            <p
+              class="notice"
+              *ngIf="slotsLoaded && !availableSlots.length && !loadingSlots">
+
+              No available slots on this date.
+              Choose another date or doctor.
+
+            </p>
+
+            <!-- Slot Buttons -->
+
+            <div
+              class="slot-grid"
+              *ngIf="!loadingSlots && availableSlots.length">
+
+              <button
+                type="button"
+                class="slot"
+                *ngFor="let slot of availableSlots"
+                (click)="selectSlot(slot)"
+                [class.selected]="appointmentForm.controls.appointment_time.value === slot"
+                [attr.aria-pressed]="appointmentForm.controls.appointment_time.value === slot"
+                [disabled]="loading">
+
+                {{ formatTime(slot) }}
+
+              </button>
+
+            </div>
+
+            <small class="field-error">
+
+              {{ fieldError('appointment_time') }}
+
+            </small>
+
+          </section>
+
+        </div>
+
+        <!-- =====================================
+             BOOKING SUMMARY
+        ====================================== -->
+
+        <aside class="panel summary-panel">
+
+          <h2>Booking summary</h2>
+
+          <div class="summary-row">
+
+            <span>Patient</span>
+
+            <strong>
+
+              {{ selectedPatient
+                ? selectedPatient.first_name + ' ' + selectedPatient.last_name
+                : 'Not selected' }}
+
+            </strong>
+
+          </div>
+
+          <div class="summary-row">
+
+            <span>Doctor</span>
+
+            <strong>
+
+              {{ selectedDoctor?.doctor_name || 'Not selected' }}
+
+            </strong>
+
+          </div>
+
+          <div class="summary-row">
+
+            <span>Date</span>
+
+            <strong>
+
+              {{ appointmentForm.controls.appointment_date.value | date:'dd MMM yyyy' }}
+
+            </strong>
+
+          </div>
+
+          <div class="summary-row">
+
+            <span>Time</span>
+
+            <strong>
+
+              {{ formatTime(appointmentForm.controls.appointment_time.value) }}
+
+            </strong>
+
+          </div>
+
+          <div class="summary-row">
+
+            <span>Type</span>
+
+            <strong>
+
+              {{ isWalkIn ? 'Walk-in' : 'Advance booking' }}
+
+            </strong>
+
+          </div>
+
+          <div
+            *ngIf="selectedDoctor as doctor"
+            class="fee-row">
+
+            <span>Consultation fee</span>
+
+            <strong>
+
+              {{ doctor.consultation_fee | currency:'INR':'symbol':'1.2-2' }}
+
+            </strong>
+
+          </div>
+
+          <p class="hint">
+
+            This is the doctor's consultation fee only.
+            Any additional applicable charges are confirmed
+            during billing.
+
+          </p>
+
+          <div class="notice">
+
+            New appointments are payment pending.
+            Successful payment is required before check-in
+            in the receptionist workflow.
+
+          </div>
+
+          <div
+            *ngIf="submitError"
+            class="notice error"
+            role="alert">
+
+            {{ submitError }}
+
+          </div>
+
+          <button
+            type="submit"
+            class="btn primary wide"
+            [disabled]="loading || loadingSlots || loadingDoctors">
+
+            {{ loading
+              ? 'Creating appointment...'
+              : 'Create Appointment' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="btn outline wide"
+            (click)="cancel()"
+            [disabled]="loading">
+
+            Cancel
+
+          </button>
+
+        </aside>
+
+      </div>
+
+    </form>
+
+  </ng-container>
+
+  <!-- =====================================
+       SUCCESS SCREEN
+  ====================================== -->
+
+  <ng-template #successScreen>
+
+    <section
+      class="panel success-card"
+      *ngIf="createdAppointment as a"
+      aria-live="polite">
+
+      <div class="success-icon">
+
+        <i class="fa fa-check"></i>
+
+      </div>
+
+      <h2>Appointment created successfully</h2>
+
+      <p class="hint">
+
+        Appointment #{{ a.id }} · {{ a.patient_number }}
+
+      </p>
+
+      <div class="success-details">
+
+        <strong>{{ a.patient_name }}</strong>
+
+        <span>{{ a.doctor_name }}</span>
+
+        <span>
+
+          {{ a.appointment_date | date:'dd MMM yyyy' }}
+
+          · {{ formatTime(a.appointment_time) }}
+
+        </span>
+
+        <span class="status">
+
+          {{ a.status.replaceAll('_', ' ') }}
+
+        </span>
+
+      </div>
+
+      <p *ngIf="a.status === 'PAYMENT_PENDING'">
+
+        Collect consultation payment before proceeding to check-in.
+
+      </p>
+
+      <div class="success-actions">
+
+        <button
+          type="button"
+          class="btn primary"
+          (click)="cancel()">
+
+          View Appointments
+
+        </button>
+
+        <button
+          type="button"
+          class="btn outline"
+          (click)="bookAnother()">
+
+          Book Another
+
+        </button>
+
+      </div>
+
+    </section>
+
+  </ng-template>
+
+</section>

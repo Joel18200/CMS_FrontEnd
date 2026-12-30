@@ -1,1 +1,757 @@
-<p>payments works!</p>
+<section class="billing-page">
+
+  <header class="page-header">
+
+    <div>
+      <h1>Billing & Payments</h1>
+
+      <p>
+        Manage consultation and laboratory bills and recorded payments.
+      </p>
+    </div>
+
+    <button *ngIf="tab !== 'laboratory'"
+            type="button"
+            class="btn outline"
+            (click)="load()"
+            [disabled]="loading || saving">
+
+      Refresh
+
+    </button>
+
+  </header>
+
+
+  <!-- Consultation summary cards -->
+
+  <div *ngIf="tab !== 'laboratory'"
+       class="summary-grid">
+
+    <article>
+
+      <span>Outstanding consultations</span>
+
+      <strong>
+        {{ loading ? '—' : pending.length }}
+      </strong>
+
+    </article>
+
+    <article>
+
+      <span>Successful payments today</span>
+
+      <strong>
+        {{ loading ? '—' : paidToday.length }}
+      </strong>
+
+    </article>
+
+    <article>
+
+      <span>Verified consultation collection today</span>
+
+      <strong>
+        {{ loading ? '—' : (collectedToday | currency:'INR') }}
+      </strong>
+
+    </article>
+
+  </div>
+
+
+  <section class="panel">
+
+    <!-- Billing tabs -->
+
+    <nav class="tabs"
+         aria-label="Billing sections">
+
+      <button type="button"
+              [class.active]="tab === 'consultation'"
+              (click)="setTab('consultation')">
+
+        Consultation Billing
+
+      </button>
+
+      <button type="button"
+              [class.active]="tab === 'laboratory'"
+              (click)="setTab('laboratory')">
+
+        Laboratory Billing
+
+      </button>
+
+      <button type="button"
+              [class.active]="tab === 'history'"
+              (click)="setTab('history')">
+
+        Consultation History
+
+      </button>
+
+    </nav>
+
+
+    <!-- Laboratory billing component -->
+
+    <app-lab-billing
+      *ngIf="tab === 'laboratory'">
+    </app-lab-billing>
+
+
+    <!-- Consultation billing and payment history -->
+
+    <ng-container *ngIf="tab !== 'laboratory'">
+
+      <!-- Search and filter -->
+
+      <div class="filters">
+
+        <label>
+
+          Search
+
+          <input type="search"
+                 [(ngModel)]="search"
+                 (ngModelChange)="page=1"
+                 placeholder="Patient, ID, doctor or reference">
+
+        </label>
+
+        <label>
+
+          Appointment date
+
+          <input type="date"
+                 [(ngModel)]="dateFilter"
+                 (ngModelChange)="page=1">
+
+        </label>
+
+        <button type="button"
+                class="btn outline"
+                (click)="clearFilters()">
+
+          Clear
+
+        </button>
+
+      </div>
+
+
+      <!-- Loading -->
+
+      <div class="state" *ngIf="loading">
+
+        Verifying consultation payments...
+
+      </div>
+
+
+      <!-- Error -->
+
+      <div class="notice error"
+           role="alert"
+           *ngIf="listError">
+
+        {{ listError }}
+
+      </div>
+
+
+      <!-- Payment verification warning -->
+
+      <div class="notice"
+           *ngIf="!loading && !listError && unknownCount">
+
+        {{ unknownCount }} payment record(s) could not be verified.
+
+        Collection totals may be incomplete.
+
+        Refresh before collecting payment.
+
+      </div>
+
+
+      <!-- Consultation billing table -->
+
+      <ng-container *ngIf="!loading && !listError">
+
+        <div class="table-wrap"
+             *ngIf="filtered.length; else empty">
+
+          <table>
+
+            <thead>
+
+              <tr>
+
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Appointment</th>
+                <th>Amount (₹)</th>
+                <th>Payment status</th>
+                <th>Action</th>
+
+              </tr>
+
+            </thead>
+
+
+            <tbody>
+
+              <tr *ngFor="let b of pageRows">
+
+                <!-- Patient -->
+
+                <td>
+
+                  <strong>
+                    {{ b.appointment.patient_name }}
+                  </strong>
+
+                  <small>
+
+                    {{ b.appointment.patient_number }}
+                    · #{{ b.appointment.id }}
+
+                  </small>
+
+                </td>
+
+
+                <!-- Doctor -->
+
+                <td>
+
+                  {{ b.appointment.doctor_name }}
+
+                </td>
+
+
+                <!-- Appointment information -->
+
+                <td>
+
+                  {{ b.appointment.appointment_date | date:'dd MMM yyyy' }}
+
+                  <small>
+
+                    {{ format(b.appointment.status) }}
+
+                  </small>
+
+                </td>
+
+
+                <!-- Amount -->
+
+                <td>
+
+                  <ng-container *ngIf="tab === 'consultation'">
+
+                    <strong *ngIf="b.fee !== null; else unknownAmount">
+
+                      {{ b.fee | currency:'INR' }}
+
+                    </strong>
+
+                    <ng-template #unknownAmount>
+
+                      Verify bill
+
+                    </ng-template>
+
+                  </ng-container>
+
+                  <strong *ngIf="tab === 'history'">
+
+                    {{ b.payment?.amount | currency:'INR' }}
+
+                  </strong>
+
+                </td>
+
+
+                <!-- Payment status -->
+
+                <td>
+
+                  <span class="badge"
+                        [class.paid]="b.paymentStatus === 'SUCCESSFUL'"
+                        [class.failed]="b.paymentStatus === 'FAILED' ||
+                                        b.paymentStatus === 'UNKNOWN'">
+
+                    {{ format(b.paymentStatus) }}
+
+                  </span>
+
+                </td>
+
+
+                <!-- Actions -->
+
+                <td>
+
+                  <button type="button"
+                          class="btn"
+                          [class.primary]="tab === 'consultation'"
+                          [class.outline]="tab === 'history'"
+                          (click)="openBill(b.appointment.id)"
+                          [disabled]="saving || modalLoading">
+
+                    {{ tab === 'consultation'
+                        ? 'View Bill'
+                        : 'View Payment' }}
+
+                  </button>
+
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+
+        <!-- Empty records -->
+
+        <ng-template #empty>
+
+          <div class="state">
+
+            No matching
+
+            {{ tab === 'consultation'
+               ? 'outstanding bills'
+               : 'consultation payments' }}.
+
+          </div>
+
+        </ng-template>
+
+
+        <!-- Pagination -->
+
+        <footer class="pagination"
+                *ngIf="filtered.length">
+
+          <span>
+
+            {{ filtered.length }} records
+
+          </span>
+
+          <div>
+
+            <label>
+
+              Rows
+
+              <select [(ngModel)]="pageSize"
+                      (ngModelChange)="page=1">
+
+                <option [ngValue]="10">10</option>
+                <option [ngValue]="20">20</option>
+                <option [ngValue]="50">50</option>
+
+              </select>
+
+            </label>
+
+
+            <button type="button"
+                    class="btn outline"
+                    (click)="page=page-1"
+                    [disabled]="page===1">
+
+              Previous
+
+            </button>
+
+
+            <span>
+
+              Page {{ page }} of {{ totalPages }}
+
+            </span>
+
+
+            <button type="button"
+                    class="btn outline"
+                    (click)="page=page+1"
+                    [disabled]="page>=totalPages">
+
+              Next
+
+            </button>
+
+          </div>
+
+        </footer>
+
+      </ng-container>
+
+    </ng-container>
+
+  </section>
+
+</section>
+
+
+<!-- Consultation billing modal -->
+
+<dialog #billDialog
+        class="bill-dialog"
+        aria-labelledby="billTitle"
+        (cancel)="onCancel($event)">
+
+  <header>
+
+    <h2 id="billTitle">
+
+      {{ selected?.paymentStatus === 'SUCCESSFUL'
+         ? 'Consultation Receipt'
+         : 'Consultation Bill' }}
+
+    </h2>
+
+
+    <button type="button"
+            class="close"
+            aria-label="Close"
+            (click)="closeBill()"
+            [disabled]="saving">
+
+      &times;
+
+    </button>
+
+  </header>
+
+
+  <div class="dialog-body">
+
+    <!-- Loading bill -->
+
+    <div class="state" *ngIf="modalLoading">
+
+      Verifying bill...
+
+    </div>
+
+
+    <!-- Payment error -->
+
+    <div class="notice error"
+         role="alert"
+         *ngIf="modalError">
+
+      {{ modalError }}
+
+    </div>
+
+
+    <ng-container *ngIf="!modalLoading && selected as b">
+
+      <!-- Patient information -->
+
+      <div class="patient">
+
+        <strong>
+
+          {{ b.appointment.patient_name }}
+
+        </strong>
+
+        <small>
+
+          {{ b.appointment.patient_number }}
+
+          · Appointment #{{ b.appointment.id }}
+
+        </small>
+
+        <span>
+
+          {{ b.appointment.doctor_name }}
+
+          · {{ b.appointment.appointment_date | date:'dd MMM yyyy' }}
+
+        </span>
+
+      </div>
+
+
+      <!-- Billing verification issue -->
+
+      <div class="notice error" *ngIf="b.issue">
+
+        {{ b.issue }}
+
+      </div>
+
+
+      <!-- Existing payment receipt -->
+
+      <ng-container *ngIf="b.payment as receipt">
+
+        <h3>
+
+          Recorded payment #{{ receipt.id }}
+
+        </h3>
+
+
+        <table class="breakdown">
+
+          <tr>
+
+            <td>Amount recorded</td>
+
+            <td>
+
+              <strong>
+
+                {{ receipt.amount | currency:'INR' }}
+
+              </strong>
+
+            </td>
+
+          </tr>
+
+
+          <tr>
+
+            <td>Payment status</td>
+
+            <td>
+
+              {{ format(receipt.payment_status) }}
+
+            </td>
+
+          </tr>
+
+
+          <tr>
+
+            <td>Method</td>
+
+            <td>
+
+              {{ format(receipt.payment_method) }}
+
+            </td>
+
+          </tr>
+
+
+          <tr>
+
+            <td>Reference</td>
+
+            <td>
+
+              {{ receipt.transaction_reference || '—' }}
+
+            </td>
+
+          </tr>
+
+
+          <tr>
+
+            <td>Paid at</td>
+
+            <td>
+
+              {{ receipt.paid_at
+                 ? (receipt.paid_at | date:'medium')
+                 : '—' }}
+
+            </td>
+
+          </tr>
+
+        </table>
+
+
+        <!-- Cancelled appointment warning -->
+
+        <p class="notice"
+           *ngIf="b.appointment.status === 'CANCELLED' &&
+                  b.paymentStatus === 'SUCCESSFUL'">
+
+          Appointment cancelled.
+
+          No automatic refund has been recorded.
+
+        </p>
+
+      </ng-container>
+
+
+      <!-- Consultation payment form -->
+
+      <form *ngIf="b.outstanding && b.fee !== null"
+            (ngSubmit)="collect()">
+
+        <h3>Amount due</h3>
+
+
+        <!-- Consultation fee -->
+
+        <table class="breakdown">
+
+          <tr>
+
+            <td>Doctor consultation fee</td>
+
+            <td>
+
+              {{ b.fee | currency:'INR' }}
+
+            </td>
+
+          </tr>
+
+        </table>
+
+
+        <!-- Total amount -->
+
+        <div class="total">
+
+          <span>Total payable</span>
+
+          <strong>
+
+            {{ b.fee | currency:'INR' }}
+
+          </strong>
+
+        </div>
+
+
+        <!-- Payment method -->
+
+        <label>
+
+          Payment method
+
+          <select name="method"
+                  [(ngModel)]="method"
+                  (ngModelChange)="confirmed=false"
+                  [disabled]="saving">
+
+            <option value="CASH">Cash</option>
+            <option value="CARD">Card</option>
+            <option value="UPI">UPI</option>
+            <option value="ONLINE">Online</option>
+
+          </select>
+
+        </label>
+
+
+        <!-- Transaction reference -->
+
+        <label *ngIf="method !== 'CASH'">
+
+          Transaction reference
+
+          {{ method === 'ONLINE' ? '*' : '(optional)' }}
+
+          <input name="reference"
+                 [(ngModel)]="reference"
+                 (ngModelChange)="confirmed=false"
+                 maxlength="100"
+                 [required]="method === 'ONLINE'"
+                 [disabled]="saving">
+
+        </label>
+
+
+        <!-- Payment confirmation -->
+
+        <label class="confirm">
+
+          <input type="checkbox"
+                 name="confirmed"
+                 [(ngModel)]="confirmed"
+                 [disabled]="saving">
+
+          I confirm that the displayed amount has actually been received.
+
+        </label>
+
+
+        <!-- Payment actions -->
+
+        <div class="dialog-actions">
+
+          <button type="button"
+                  class="btn outline"
+                  (click)="closeBill()"
+                  [disabled]="saving">
+
+            Close
+
+          </button>
+
+
+          <button type="submit"
+                  class="btn primary"
+                  [disabled]="!canSubmit">
+
+            {{ saving
+               ? 'Verifying and recording...'
+               : 'Record Payment' }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </ng-container>
+
+
+    <!-- View receipt actions -->
+
+    <div class="dialog-actions"
+         *ngIf="!modalLoading &&
+                (selected?.fee == null || !selected?.outstanding)">
+
+      <button type="button"
+              class="btn outline"
+              (click)="refreshBill()"
+              [disabled]="saving">
+
+        Refresh Bill
+
+      </button>
+
+
+      <button type="button"
+              class="btn outline"
+              (click)="closeBill()"
+              [disabled]="saving">
+
+        Close
+
+      </button>
+
+    </div>
+
+  </div>
+
+</dialog>

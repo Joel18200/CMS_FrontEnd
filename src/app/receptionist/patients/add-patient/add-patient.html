@@ -1,1 +1,532 @@
-<p>add-patient works!</p>
+<section class="registration-page">
+
+  <!-- Page Header -->
+  <header class="page-header">
+
+    <div>
+      <h1>Patient Registration</h1>
+      <p>Register a new patient or check for an existing record.</p>
+    </div>
+
+    <button
+      type="button"
+      class="outline-btn"
+      (click)="cancel()"
+      [disabled]="loading">
+
+      <i class="fa fa-arrow-left" aria-hidden="true"></i>
+      Back to Patients
+
+    </button>
+
+  </header>
+
+  <ng-container *ngIf="!registeredPatient; else successScreen">
+
+    <form
+      class="registration-card"
+      [formGroup]="patientForm"
+      (ngSubmit)="submitPatient()"
+      novalidate>
+
+      <!-- =====================================
+           EXISTING PATIENT SEARCH
+      ====================================== -->
+
+      <section class="form-section">
+
+        <div class="section-title">
+
+          <div class="section-icon">
+            <i class="fa fa-search" aria-hidden="true"></i>
+          </div>
+
+          <div>
+            <h2>Find an existing patient</h2>
+            <p>Check the phone number before creating a new record.</p>
+          </div>
+
+        </div>
+
+        <div class="field">
+
+          <label for="phone_number">
+            Phone number <span class="required">*</span>
+          </label>
+
+          <div class="phone-search">
+
+            <input
+              id="phone_number"
+              type="tel"
+              inputmode="numeric"
+              autocomplete="tel"
+              maxlength="10"
+              placeholder="Enter 10-digit phone number"
+              formControlName="phone_number"
+              [class.invalid]="fieldError('phone_number')"
+              [attr.aria-invalid]="!!fieldError('phone_number')"
+              aria-describedby="phone-hint phone-error">
+
+            <button
+              class="outline-btn"
+              type="button"
+              (click)="checkExistingPatients()"
+              [disabled]="loading || lookupLoading">
+
+              <i class="fa fa-search" aria-hidden="true"></i>
+
+              {{ lookupLoading ? 'Checking...' : 'Check patient' }}
+
+            </button>
+
+          </div>
+
+          <small id="phone-hint" class="hint">
+            Family members may share the same phone number.
+          </small>
+
+          <small id="phone-error" class="field-error">
+            {{ fieldError('phone_number') }}
+          </small>
+
+        </div>
+
+        <!-- Search Loading -->
+
+        <div
+          *ngIf="lookupLoading"
+          class="lookup-status"
+          role="status">
+
+          Searching existing patient records…
+
+        </div>
+
+        <!-- Search Error -->
+
+        <div
+          *ngIf="lookupError"
+          class="notice warning"
+          role="alert">
+
+          {{ lookupError }}
+
+        </div>
+
+        <!-- New Patient -->
+
+        <div
+          *ngIf="lookupComplete && matchingPatients.length === 0"
+          class="notice positive"
+          role="status">
+
+          <i class="fa fa-check-circle" aria-hidden="true"></i>
+
+          No registered patient uses this phone number.
+          You can continue with registration.
+
+        </div>
+
+        <!-- Existing Patients -->
+
+        <div
+          *ngIf="lookupComplete && matchingPatients.length > 0"
+          class="existing-results"
+          aria-live="polite">
+
+          <div class="notice warning">
+
+            {{ matchingPatients.length }} existing patient(s)
+            share this number.
+
+            Select an existing patient if appropriate,
+            or continue registering a different family member.
+
+          </div>
+
+          <div
+            class="match-row"
+            *ngFor="let patient of matchingPatients">
+
+            <div class="match-info">
+
+              <strong>
+                {{ patient.first_name }} {{ patient.last_name }}
+              </strong>
+
+              <small>
+                {{ patient.patient_number }}
+                · DOB {{ patient.date_of_birth | date:'dd MMM yyyy' }}
+              </small>
+
+            </div>
+
+            <div class="match-actions">
+
+              <button
+                type="button"
+                class="outline-btn small"
+                (click)="viewPatient(patient)"
+                [disabled]="loading">
+
+                View
+
+              </button>
+
+              <button
+                type="button"
+                class="primary-btn small"
+                (click)="bookAppointment(patient)"
+                [disabled]="loading">
+
+                Book appointment
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- =====================================
+           PERSONAL INFORMATION
+      ====================================== -->
+
+      <section class="form-section">
+
+        <div class="section-title">
+
+          <div class="section-icon">
+            <i class="fa fa-user-o" aria-hidden="true"></i>
+          </div>
+
+          <div>
+            <h2>Personal information</h2>
+            <p>Enter the patient's details as provided.</p>
+          </div>
+
+        </div>
+
+        <div class="form-grid">
+
+          <!-- First Name -->
+
+          <div class="field">
+
+            <label for="first_name">
+              First name <span class="required">*</span>
+            </label>
+
+            <input
+              id="first_name"
+              type="text"
+              autocomplete="given-name"
+              maxlength="100"
+              formControlName="first_name"
+              placeholder="First name"
+              [class.invalid]="fieldError('first_name')"
+              [attr.aria-invalid]="!!fieldError('first_name')"
+              aria-describedby="first-error">
+
+            <small id="first-error" class="field-error">
+              {{ fieldError('first_name') }}
+            </small>
+
+          </div>
+
+          <!-- Last Name -->
+
+          <div class="field">
+
+            <label for="last_name">
+              Last name <span class="optional">(optional)</span>
+            </label>
+
+            <input
+              id="last_name"
+              type="text"
+              autocomplete="family-name"
+              maxlength="100"
+              formControlName="last_name"
+              placeholder="Last name"
+              [class.invalid]="fieldError('last_name')"
+              [attr.aria-invalid]="!!fieldError('last_name')"
+              aria-describedby="last-error">
+
+            <small id="last-error" class="field-error">
+              {{ fieldError('last_name') }}
+            </small>
+
+          </div>
+
+          <!-- Date of Birth -->
+
+          <div class="field">
+
+            <label for="date_of_birth">
+              Date of birth <span class="required">*</span>
+            </label>
+
+            <input
+              id="date_of_birth"
+              type="date"
+              autocomplete="bday"
+              formControlName="date_of_birth"
+              [attr.max]="today"
+              [class.invalid]="fieldError('date_of_birth')"
+              [attr.aria-invalid]="!!fieldError('date_of_birth')"
+              aria-describedby="dob-error">
+
+            <small id="dob-error" class="field-error">
+              {{ fieldError('date_of_birth') }}
+            </small>
+
+          </div>
+
+          <!-- Gender -->
+
+          <div class="field">
+
+            <label for="gender">
+              Gender <span class="required">*</span>
+            </label>
+
+            <select
+              id="gender"
+              formControlName="gender"
+              [class.invalid]="fieldError('gender')"
+              [attr.aria-invalid]="!!fieldError('gender')"
+              aria-describedby="gender-error">
+
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+
+            </select>
+
+            <small id="gender-error" class="field-error">
+              {{ fieldError('gender') }}
+            </small>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- =====================================
+           CONTACT INFORMATION
+      ====================================== -->
+
+      <section class="form-section">
+
+        <div class="section-title">
+
+          <div class="section-icon">
+            <i class="fa fa-envelope-o" aria-hidden="true"></i>
+          </div>
+
+          <div>
+            <h2>Contact information</h2>
+            <p>Additional contact details, if available.</p>
+          </div>
+
+        </div>
+
+        <!-- Email -->
+
+        <div class="field">
+
+          <label for="email">
+            Email <span class="optional">(optional)</span>
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            autocomplete="email"
+            maxlength="254"
+            formControlName="email"
+            placeholder="patient@example.com"
+            [class.invalid]="fieldError('email')"
+            [attr.aria-invalid]="!!fieldError('email')"
+            aria-describedby="email-error">
+
+          <small id="email-error" class="field-error">
+            {{ fieldError('email') }}
+          </small>
+
+        </div>
+
+        <!-- Address -->
+
+        <div class="field address-field">
+
+          <label for="address">
+            Address <span class="optional">(optional)</span>
+          </label>
+
+          <textarea
+            id="address"
+            autocomplete="street-address"
+            rows="3"
+            formControlName="address"
+            placeholder="House name, street, city"
+            [class.invalid]="fieldError('address')"
+            [attr.aria-invalid]="!!fieldError('address')"
+            aria-describedby="address-error">
+          </textarea>
+
+          <small id="address-error" class="field-error">
+            {{ fieldError('address') }}
+          </small>
+
+        </div>
+
+      </section>
+
+      <!-- =====================================
+           FORM FOOTER
+      ====================================== -->
+
+      <div class="form-footer">
+
+        <!-- Backend Error -->
+
+        <div
+          *ngIf="errorMessage"
+          class="notice error"
+          role="alert">
+
+          <i
+            class="fa fa-exclamation-circle"
+            aria-hidden="true">
+          </i>
+
+          {{ errorMessage }}
+
+        </div>
+
+        <p class="hint">
+
+          <span class="required">*</span>
+
+          Required fields.
+          The patient number is generated automatically.
+
+        </p>
+
+        <div class="footer-actions">
+
+          <button
+            type="button"
+            class="outline-btn"
+            (click)="cancel()"
+            [disabled]="loading">
+
+            Cancel
+
+          </button>
+
+          <button
+            type="submit"
+            class="primary-btn"
+            [disabled]="loading">
+
+            <i
+              [class]="loading
+                ? 'fa fa-spinner fa-spin'
+                : 'fa fa-user-plus'"
+              aria-hidden="true">
+            </i>
+
+            {{ loading ? 'Registering...' : 'Register Patient' }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </form>
+
+  </ng-container>
+
+  <!-- =====================================
+       REGISTRATION SUCCESS SCREEN
+  ====================================== -->
+
+  <ng-template #successScreen>
+
+    <section
+      class="registration-card success-card"
+      *ngIf="registeredPatient as patient"
+      aria-live="polite">
+
+      <div class="success-icon">
+        <i class="fa fa-check" aria-hidden="true"></i>
+      </div>
+
+      <h2>Patient registered successfully</h2>
+
+      <p>A new patient record has been created.</p>
+
+      <div class="patient-summary">
+
+        <small>Patient number</small>
+
+        <strong class="patient-number">
+          {{ patient.patient_number }}
+        </strong>
+
+        <strong>
+          {{ patient.first_name }} {{ patient.last_name }}
+        </strong>
+
+        <span>{{ patient.phone_number }}</span>
+
+      </div>
+
+      <div class="success-actions">
+
+        <button
+          type="button"
+          class="primary-btn"
+          (click)="bookAppointment(patient)">
+
+          <i class="fa fa-calendar-plus-o" aria-hidden="true"></i>
+
+          Book Appointment
+
+        </button>
+
+        <button
+          type="button"
+          class="outline-btn"
+          (click)="registerAnother()">
+
+          Register Another Patient
+
+        </button>
+
+        <button
+          type="button"
+          class="outline-btn"
+          (click)="cancel()">
+
+          Back to Patients
+
+        </button>
+
+      </div>
+
+    </section>
+
+  </ng-template>
+
+</section>
