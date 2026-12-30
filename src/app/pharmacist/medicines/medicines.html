@@ -1,1 +1,124 @@
-<p>medicines works!</p>
+<div class="medicines-container">
+
+  <h2>Medicines</h2>
+  <p>Manage your medicine records here.</p>
+
+  <div class="medicine-form">
+    <h3>{{ editingId ? 'Edit Medicine' : 'Add New Medicine' }}</h3>
+
+    <form (ngSubmit)="editingId !== null ? updateMedicine() : addMedicine()">
+
+      <input
+        type="text"
+        placeholder="Medicine Name"
+        [(ngModel)]="newMedicine.name"
+        name="name"
+        required
+      >
+
+      <select
+        [(ngModel)]="newMedicine.category"
+        name="category"
+        required
+      >
+        <option value="">Select Category</option>
+        @for (category of categories; track category.id) {
+          <option [value]="category.id">
+            {{ category.name }}
+          </option>
+        }
+      </select>
+
+      <input
+        type="text"
+        placeholder="Strength (e.g. 500mg)"
+        [(ngModel)]="newMedicine.strength"
+        name="strength"
+        required
+      >
+
+      <input
+        type="text"
+        placeholder="Dosage Form (e.g. Tablet)"
+        [(ngModel)]="newMedicine.dosage_form"
+        name="dosage_form"
+        required
+      >
+
+      <input
+        type="text"
+        placeholder="Unit of Measure (e.g. Strip)"
+        [(ngModel)]="newMedicine.unit_of_measure"
+        name="unit_of_measure"
+        required
+      >
+
+      <label>
+        <input
+          type="checkbox"
+          [(ngModel)]="newMedicine.is_active"
+          name="is_active"
+        >
+        Active
+      </label>
+
+      <button type="submit">
+        {{ editingId ? 'Update Medicine' : 'Add Medicine' }}
+        </button>
+
+        @if (editingId !== null) {
+        <button type="button" (click)="resetForm(); editingId = null">
+            Cancel
+        </button>
+        }
+
+    </form>
+
+    <p>{{ message }}</p>
+  </div>
+
+  <h3>Medicine List</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Strength</th>
+        <th>Dosage Form</th>
+        <th>Unit</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (medicine of medicines; track medicine.id) {
+        <tr>
+          <td>{{ medicine.id }}</td>
+          <td>{{ medicine.name }}</td>
+          <td>{{ medicine.category }}</td>
+          <td>{{ medicine.strength }}</td>
+          <td>{{ medicine.dosage_form }}</td>
+          <td>{{ medicine.unit_of_measure }}</td>
+          <td>{{ medicine.is_active ? 'Active' : 'Inactive' }}</td>
+          <td>
+            <button type="button" (click)="editMedicine(medicine)">
+            Edit
+            </button>
+
+            <button type="button" (click)="deleteMedicine(medicine.id)">
+            Delete
+            </button>
+        </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="8">No medicines found.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+</div>

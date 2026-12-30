@@ -11,15 +11,22 @@ import { Auth } from '../../core/services/auth';
 })
 export class Navbar {
 
-  userName = 'Joel Samuel';
-  userRole = 'Doctor';
+  userName = '';
+  userRole = '';
 
   notificationsCount = 3;
 
   constructor(
     private auth: Auth,
     private router: Router
-  ) {}
+  ) {
+    const user = this.auth.getCurrentUser();
+
+    if (user) {
+      this.userName = `${user.first_name} ${user.last_name}`.trim() || user.username;
+      this.userRole = user.role;
+    }
+  }
 
   logout(): void {
     this.auth.logout();

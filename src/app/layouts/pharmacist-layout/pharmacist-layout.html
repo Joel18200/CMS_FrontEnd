@@ -1,1 +1,9 @@
-<p>pharmacist-layout works!</p>
+<app-navbar></app-navbar>
+
+<div class="dashboard-container">
+  <app-sidebar [menuItems]="pharmacistMenu"></app-sidebar>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

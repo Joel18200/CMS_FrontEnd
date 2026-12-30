@@ -1,0 +1,89 @@
+<div class="payments-container">
+
+  <h2>Medicine Payments</h2>
+  <p class="subtitle">View and track prescription payment records.</p>
+
+  <div class="filter-section">
+
+    <input
+      type="text"
+      [(ngModel)]="searchText"
+      (ngModelChange)="filterPayments()"
+      placeholder="Search by payment ID, prescription ID or reference"
+    />
+
+    <select
+      [(ngModel)]="selectedStatus"
+      (ngModelChange)="filterPayments()"
+    >
+      <option value="ALL">All Payments</option>
+      <option value="SUCCESSFUL">Successful</option>
+      <option value="PENDING">Pending</option>
+      <option value="FAILED">Failed</option>
+    </select>
+
+    <button (click)="loadPayments()">Refresh</button>
+
+  </div>
+
+  @if (loading) {
+    <p class="info-message">Loading payments...</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error-message">{{ errorMessage }}</p>
+  }
+
+  @if (!loading && !errorMessage) {
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Payment ID</th>
+            <th>Prescription ID</th>
+            <th>Amount</th>
+            <th>Payment Method</th>
+            <th>Transaction Reference</th>
+            <th>Payment Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (payment of filteredPayments; track payment.id) {
+            <tr>
+              <td>{{ payment.id }}</td>
+              <td>{{ payment.prescription }}</td>
+              <td>{{ payment.amount | currency:'INR' }}</td>
+              <td>{{ payment.payment_method }}</td>
+              <td>{{ payment.transaction_reference || '-' }}</td>
+              <td>{{ payment.paid_at ? (payment.paid_at | date:'medium') : '-' }}</td>
+              <td>
+                <span
+                  class="status"
+                  [class.success]="payment.payment_status === 'SUCCESSFUL'"
+                  [class.pending]="payment.payment_status === 'PENDING'"
+                  [class.failed]="payment.payment_status === 'FAILED'"
+                >
+                  {{ payment.payment_status }}
+                </span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty-message">
+                No payment records found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="record-count">
+      Total records: {{ filteredPayments.length }}
+    </p>
+  }
+
+</div>

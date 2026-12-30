@@ -1,0 +1,63 @@
+.medicines-container {
+  padding: 20px;
+}
+
+.medicine-form {
+  background: white;
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.medicine-form form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.medicine-form input,
+.medicine-form select {
+  padding: 11px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}
+
+.medicine-form button {
+  padding: 11px;
+  background: #2196f3;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+th {
+  background: #f5f6fa;
+}
+
+@media (max-width: 768px) {
+  .medicine-form form {
+    grid-template-columns: 1fr;
+  }
+
+  .medicines-container {
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 700px;
+  }
+}

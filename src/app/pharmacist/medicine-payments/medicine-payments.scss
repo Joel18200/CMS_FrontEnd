@@ -1,0 +1,105 @@
+.payments-container {
+  padding: 25px;
+}
+
+h2 {
+  color: #26344a;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.filter-section {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+input, select {
+  padding: 11px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  min-width: 200px;
+}
+
+button {
+  padding: 10px 20px;
+  background: #2563a6;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  background: white;
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+
+th {
+  background: #f1f4f8;
+}
+
+.status {
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.success {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.failed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.error-message {
+  color: #c62828;
+  padding: 12px;
+}
+
+.info-message, .empty-message {
+  padding: 20px;
+  text-align: center;
+  color: #777;
+}
+
+.record-count {
+  margin-top: 15px;
+  color: #666;
+}
+
+@media (max-width: 600px) {
+  .payments-container {
+    padding: 12px;
+  }
+}

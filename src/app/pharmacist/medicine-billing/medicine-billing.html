@@ -1,1 +1,113 @@
-<p>medicine-billing works!</p>
+<div class="billing-container">
+
+  <h2>Medicine Billing</h2>
+  <p class="subtitle">Search and view generated medicine bills.</p>
+
+  <div class="search-section">
+    <label>Enter Bill ID</label>
+
+    <div class="search-controls">
+      <input
+        type="number"
+        [(ngModel)]="billId"
+        placeholder="Enter bill ID"
+        min="1"
+      />
+
+      <button (click)="searchBill()" [disabled]="loading">
+        {{ loading ? 'Searching...' : 'Search Bill' }}
+      </button>
+
+      <button class="clear-btn" (click)="clearBill()">
+        Clear
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="error-message">{{ errorMessage }}</div>
+  }
+
+  @if (bill) {
+    <div class="bill-card">
+
+      <div class="bill-header">
+        <div>
+          <h3>Medicine Bill</h3>
+          <p>Bill Number: <strong>{{ bill.bill_number }}</strong></p>
+        </div>
+
+        <div class="bill-date">
+          <strong>Bill Date</strong>
+          <p>{{ bill.bill_date | date:'medium' }}</p>
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="bill-info">
+        <p><strong>Bill ID:</strong> {{ bill.id }}</p>
+        <p><strong>Prescription ID:</strong> {{ bill.prescription }}</p>
+        <p><strong>Dispensed By:</strong> {{ bill.dispensed_by_name }}</p>
+      </div>
+
+      <h4>Medicine Details</h4>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Medicine</th>
+              <th>Batch</th>
+              <th>Expiry</th>
+              <th>Quantity</th>
+              <th>Rate</th>
+              <th>MRP</th>
+              <th>Discount</th>
+              <th>Net Amount</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of bill.items; track item.id) {
+              <tr>
+                <td>{{ item.medicine_name }}</td>
+                <td>{{ item.batch_number }}</td>
+                <td>{{ item.expiry_date | date:'mediumDate' }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.rate | currency:'INR' }}</td>
+                <td>{{ item.mrp | currency:'INR' }}</td>
+                <td>{{ item.discount_amount | currency:'INR' }}</td>
+                <td>{{ item.net_amount | currency:'INR' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bill-total">
+        <p>
+          Subtotal:
+          <strong>{{ bill.subtotal | currency:'INR' }}</strong>
+        </p>
+
+        <p>
+          Discount:
+          <strong>{{ bill.discount_amount | currency:'INR' }}</strong>
+        </p>
+
+        <p>
+          Tax:
+          <strong>{{ bill.tax_amount | currency:'INR' }}</strong>
+        </p>
+
+        <h3>
+          Total Amount:
+          {{ bill.total_amount | currency:'INR' }}
+        </h3>
+      </div>
+
+    </div>
+  }
+
+</div>

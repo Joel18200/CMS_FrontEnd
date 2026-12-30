@@ -1,1 +1,140 @@
-<p>prescriptions works!</p>
+<div class="prescriptions-container">
+
+  <h2>Patient Prescriptions</h2>
+  <p>View prescriptions and manage medicine dispensing.</p>
+
+  <input
+    class="search-box"
+    type="text"
+    placeholder="Search by patient name, number or prescription ID"
+    [(ngModel)]="searchText"
+    (ngModelChange)="filterPrescriptions()"
+  >
+
+  <h3>Prescription List</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Patient Number</th>
+        <th>Patient Name</th>
+        <th>Prescribed Date</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (prescription of filteredPrescriptions; track prescription.id) {
+        <tr>
+          <td>{{ prescription.id }}</td>
+          <td>{{ prescription.patient_number }}</td>
+          <td>{{ prescription.patient_name }}</td>
+          <td>{{ prescription.prescribed_at | date:'mediumDate' }}</td>
+          <td>{{ prescription.status }}</td>
+          <td>
+            <button type="button" (click)="viewPrescription(prescription)">
+              View
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">No prescriptions found.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (selectedPrescription) {
+    <div class="details-section">
+
+      <h3>Prescription Details</h3>
+
+      <p><strong>Prescription ID:</strong> {{ selectedPrescription.id }}</p>
+      <p><strong>Patient:</strong> {{ selectedPrescription.patient_name }}</p>
+      <p><strong>Patient Number:</strong> {{ selectedPrescription.patient_number }}</p>
+      <p><strong>Status:</strong> {{ selectedPrescription.status }}</p>
+      <p><strong>Instructions:</strong> {{ selectedPrescription.instructions || '-' }}</p>
+
+      <h4>Prescribed Medicines</h4>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Medicine</th>
+            <th>Dosage</th>
+            <th>Frequency</th>
+            <th>Duration</th>
+            <th>Quantity</th>
+            <th>Instructions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (item of selectedPrescription.items; track item.id) {
+            <tr>
+              <td>{{ item.medicine.name }}</td>
+              <td>{{ item.dosage }}</td>
+              <td>{{ item.frequency }}</td>
+              <td>{{ item.duration_days }} days</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.instructions || '-' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (selectedPrescription.status === 'ACTIVE') {
+        <button
+          type="button"
+          (click)="dispensePrescription()"
+          [disabled]="loading"
+        >
+          {{ loading ? 'Processing...' : 'Dispense Prescription' }}
+        </button>
+      }
+
+      <button type="button" class="close-btn" (click)="closeDetails()">
+        Close
+      </button>
+
+      @if (message) {
+        <p class="message">{{ message }}</p>
+      }
+
+      @if (dispenseResult?.bill_number) {
+        <div class="result-section">
+          <h4>Dispensing Result</h4>
+          <p><strong>Bill Number:</strong> {{ dispenseResult.bill_number }}</p>
+          <p><strong>Total Amount:</strong> ₹{{ dispenseResult.total_amount }}</p>
+
+          @if (dispenseResult.shortages?.length) {
+            <h4>Stock Shortages</h4>
+            @for (shortage of dispenseResult.shortages; track shortage.medicine) {
+              <p>
+                {{ shortage.medicine }}:
+                {{ shortage.remaining_quantity }} units remaining.
+              </p>
+            }
+          }
+        </div>
+      }
+
+      @if (dispenseResult?.shortages?.length && !dispenseResult?.bill_number) {
+        <div class="result-section">
+          <h4>Stock Shortages</h4>
+          @for (shortage of dispenseResult.shortages; track shortage.medicine) {
+            <p>
+              {{ shortage.medicine }}:
+              {{ shortage.remaining_quantity }} units unavailable.
+            </p>
+          }
+        </div>
+      }
+
+    </div>
+  }
+
+</div>
