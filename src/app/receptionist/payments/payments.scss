@@ -1,0 +1,435 @@
+:host {
+  display: block;
+  color: #243b42;
+  --teal: #076b76;
+  --dark: #05545d;
+  --border: #dbe5e8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.billing-page {
+  padding: 16px 0 32px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+h1 {
+  font-size: 28px;
+  color: var(--dark);
+  margin: 0 0 6px;
+}
+
+p,
+small {
+  color: #526973;
+  font-size: 13px;
+}
+
+.page-header p {
+  margin: 0;
+}
+
+/* Summary cards */
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.summary-grid article {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--teal);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 16px #1a414c12;
+}
+
+.summary-grid span {
+  display: block;
+  font-size: 13px;
+  color: #526973;
+}
+
+.summary-grid strong {
+  display: block;
+  color: var(--dark);
+  font-size: 25px;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+/* Billing panel */
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  overflow-x: auto;
+}
+
+.tabs button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: white;
+  padding: 16px 10px;
+  color: #526973;
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.tabs .active {
+  color: var(--teal);
+  border-bottom-color: var(--teal);
+}
+
+/* Search and filters */
+
+.filters {
+  padding: 16px;
+  display: grid;
+  grid-template-columns:
+    minmax(180px, 2fr)
+    minmax(150px, 1fr)
+    auto;
+  align-items: end;
+  gap: 12px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+input,
+select {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  color: #243b42;
+  background: white;
+  border: 1px solid #cbdadd;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+input:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid #80bbc1;
+  outline-offset: 2px;
+}
+
+/* Buttons */
+
+.btn {
+  border: 1px solid var(--teal);
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--teal);
+  color: white;
+}
+
+.outline {
+  background: white;
+  color: var(--dark);
+}
+
+.btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* Billing table */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 740px;
+  font-size: 13px;
+}
+
+th,
+td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e8eff1;
+}
+
+th {
+  background: #eaf4f5;
+  color: var(--dark);
+  white-space: nowrap;
+}
+
+td small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+tbody tr:hover {
+  background: #f8fbfc;
+}
+
+/* Payment status */
+
+.badge {
+  display: inline-block;
+  color: #80540b;
+  background: #fff1d8;
+  border-radius: 15px;
+  padding: 6px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge.paid {
+  background: #e4f4e9;
+  color: #1d6c39;
+}
+
+.badge.failed {
+  color: #a1261c;
+  background: #fcebe9;
+}
+
+/* Pagination */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  font-size: 12px;
+  color: #526973;
+}
+
+.pagination div,
+.pagination label,
+.dialog-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pagination select {
+  width: auto;
+  padding: 6px;
+}
+
+/* Loading and alerts */
+
+.state {
+  padding: 32px 16px;
+  text-align: center;
+  color: #526973;
+}
+
+.notice {
+  background: #edf7f7;
+  color: var(--dark);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.notice.error {
+  color: #a1261c;
+  background: #fcebe9;
+}
+
+.panel > .notice {
+  margin: 16px;
+}
+
+/* Centered billing modal */
+
+.bill-dialog {
+  width: min(600px, calc(100% - 28px));
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  margin: auto;
+  color: #243b42;
+  box-shadow: 0 15px 60px #102c3850;
+}
+
+.bill-dialog::backdrop {
+  background: #102c38a6;
+}
+
+.bill-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 22px;
+  background: var(--teal);
+  color: #fff;
+}
+
+.bill-dialog h2 {
+  color: #fff;
+  font-size: 19px;
+  margin: 0;
+}
+
+.close {
+  color: white;
+  background: transparent;
+  border: 0;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.dialog-body {
+  padding: 22px;
+}
+
+/* Patient details */
+
+.patient {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #edf7f7;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 15px;
+  overflow-wrap: anywhere;
+}
+
+.patient strong {
+  font-size: 17px;
+}
+
+.patient span {
+  font-size: 13px;
+}
+
+.dialog-body h3 {
+  font-size: 16px;
+  color: var(--dark);
+  margin: 18px 0 8px;
+}
+
+/* Bill details */
+
+.breakdown {
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.breakdown td {
+  overflow-wrap: anywhere;
+  padding: 10px 0;
+}
+
+.breakdown td:last-child {
+  text-align: right;
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #eaf4f5;
+  color: var(--dark);
+  border-radius: 9px;
+  padding: 15px;
+  margin: 14px 0;
+  font-weight: 700;
+}
+
+.total strong {
+  font-size: 21px;
+}
+
+/* Payment form */
+
+form label {
+  margin: 12px 0;
+}
+
+.confirm {
+  flex-direction: row;
+  align-items: flex-start;
+  font-weight: 400;
+}
+
+.confirm input {
+  width: auto;
+  margin-top: 3px;
+}
+
+.dialog-actions {
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  margin-top: 16px;
+}
+
+/* Responsive design */
+
+@media (max-width: 700px) {
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .dialog-body {
+    padding: 15px;
+  }
+}

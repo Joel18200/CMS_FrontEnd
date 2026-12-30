@@ -1,1 +1,740 @@
-<p>patient-list works!</p>
+<section class="patients-page">
+
+  <!-- Page Header -->
+
+  <header class="page-header">
+
+    <div>
+      <h1>Patient Management</h1>
+
+      <p>Search, view and manage registered patients.</p>
+    </div>
+
+    <a
+      class="btn primary"
+      routerLink="/receptionist/patients/add">
+
+      <i class="fa fa-user-plus" aria-hidden="true"></i>
+
+      Add Patient
+
+    </a>
+
+  </header>
+
+  <section class="panel">
+
+    <!-- Search -->
+
+    <form
+      class="search-bar"
+      (ngSubmit)="searchPatients()">
+
+      <div class="search-input">
+
+        <i class="fa fa-search" aria-hidden="true"></i>
+
+        <input
+          type="search"
+          name="search"
+          [(ngModel)]="searchText"
+          aria-label="Search patients"
+          placeholder="Search by phone, name or patient ID">
+
+      </div>
+
+      <button type="submit" class="btn primary">
+        Search
+      </button>
+
+      <button
+        type="button"
+        class="btn outline"
+        (click)="clearSearch()">
+
+        Clear
+
+      </button>
+
+    </form>
+
+    <!-- List Header -->
+
+    <div class="list-header">
+
+      <div>
+
+        <h2>
+          {{ appliedSearch
+            ? 'Search Results'
+            : 'Registered Patients' }}
+        </h2>
+
+        <small *ngIf="!loading && !errorMessage">
+
+          {{ patients.length }} matching patient(s)
+
+        </small>
+
+      </div>
+
+      <button
+        class="btn outline"
+        type="button"
+        (click)="loadPatients()"
+        [disabled]="loading">
+
+        <i class="fa fa-refresh" aria-hidden="true"></i>
+
+        Refresh
+
+      </button>
+
+    </div>
+
+    <!-- Loading State -->
+
+    <div
+      *ngIf="loading"
+      class="state"
+      role="status">
+
+      <i
+        class="fa fa-spinner fa-spin"
+        aria-hidden="true">
+      </i>
+
+      Loading patients...
+
+    </div>
+
+    <!-- Error State -->
+
+    <div
+      *ngIf="!loading && errorMessage"
+      class="state error"
+      role="alert">
+
+      {{ errorMessage }}
+
+      <button
+        type="button"
+        class="btn outline"
+        (click)="loadPatients()">
+
+        Retry
+
+      </button>
+
+    </div>
+
+    <!-- Empty State -->
+
+    <div
+      *ngIf="!loading && !errorMessage && patients.length === 0"
+      class="state">
+
+      <i class="fa fa-users" aria-hidden="true"></i>
+
+      <strong>No patients found</strong>
+
+      <span>
+        Try another search or register a new patient.
+      </span>
+
+    </div>
+
+    <!-- Patient Table -->
+
+    <ng-container
+      *ngIf="!loading && !errorMessage && patients.length > 0">
+
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>Patient ID</th>
+
+              <th>Name</th>
+
+              <th>Phone</th>
+
+              <th>Date of birth</th>
+
+              <th>Gender</th>
+
+              <th>Actions</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let patient of pagePatients">
+
+              <td class="patient-id">
+
+                {{ patient.patient_number }}
+
+              </td>
+
+              <td>
+
+                <strong>
+                  {{ patient.first_name }}
+                  {{ patient.last_name }}
+                </strong>
+
+              </td>
+
+              <td>{{ patient.phone_number }}</td>
+
+              <td>
+                {{ patient.date_of_birth | date:'dd MMM yyyy' }}
+              </td>
+
+              <td>{{ patient.gender }}</td>
+
+              <td>
+
+                <div class="actions">
+
+                  <!-- View -->
+
+                  <button
+                    type="button"
+                    class="btn small outline"
+                    (click)="openPatient(patient.id, 'view')">
+
+                    <i
+                      class="fa fa-eye"
+                      aria-hidden="true">
+                    </i>
+
+                    View
+
+                  </button>
+
+                  <!-- Edit -->
+
+                  <button
+                    type="button"
+                    class="btn small outline"
+                    (click)="openPatient(patient.id, 'edit')">
+
+                    <i
+                      class="fa fa-pencil"
+                      aria-hidden="true">
+                    </i>
+
+                    Edit
+
+                  </button>
+
+                  <!-- Book Appointment -->
+
+                  <button
+                    type="button"
+                    class="btn small primary"
+                    (click)="bookAppointment(patient)">
+
+                    <i
+                      class="fa fa-calendar-plus-o"
+                      aria-hidden="true">
+                    </i>
+
+                    Book
+
+                  </button>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Pagination -->
+
+      <footer class="pagination-bar">
+
+        <span>
+
+          Showing {{ firstRecord }}–{{ lastRecord }}
+          of {{ patients.length }}
+
+        </span>
+
+        <div class="pagination-controls">
+
+          <label for="pageSize">Rows</label>
+
+          <select
+            id="pageSize"
+            [ngModel]="pageSize"
+            (ngModelChange)="changePageSize($event)">
+
+            <option [ngValue]="10">10</option>
+
+            <option [ngValue]="20">20</option>
+
+            <option [ngValue]="50">50</option>
+
+          </select>
+
+          <button
+            type="button"
+            class="btn small outline"
+            [disabled]="currentPage === 1"
+            (click)="changePage(currentPage - 1)">
+
+            Previous
+
+          </button>
+
+          <span>
+
+            Page {{ currentPage }} of {{ totalPages }}
+
+          </span>
+
+          <button
+            type="button"
+            class="btn small outline"
+            [disabled]="currentPage === totalPages"
+            (click)="changePage(currentPage + 1)">
+
+            Next
+
+          </button>
+
+        </div>
+
+      </footer>
+
+    </ng-container>
+
+  </section>
+
+</section>
+
+<!-- =====================================
+     VIEW / EDIT PATIENT MODAL
+====================================== -->
+
+<dialog
+  #patientDialog
+  class="patient-dialog"
+  aria-labelledby="dialogTitle"
+  (cancel)="onDialogCancel($event)">
+
+  <!-- Modal Header -->
+
+  <header class="dialog-header">
+
+    <h2 id="dialogTitle">
+
+      {{ modalMode === 'view'
+        ? 'Patient Details'
+        : 'Edit Patient' }}
+
+    </h2>
+
+    <button
+      type="button"
+      class="close-btn"
+      aria-label="Close patient dialog"
+      (click)="closeDialog()"
+      [disabled]="saving">
+
+      &times;
+
+    </button>
+
+  </header>
+
+  <div class="dialog-body">
+
+    <!-- Loading -->
+
+    <div
+      *ngIf="detailLoading"
+      class="state"
+      role="status">
+
+      Loading patient details...
+
+    </div>
+
+    <!-- Error -->
+
+    <div
+      *ngIf="modalError"
+      class="notice error"
+      role="alert">
+
+      {{ modalError }}
+
+    </div>
+
+    <ng-container
+      *ngIf="!detailLoading && selectedPatient as patient">
+
+      <!-- Patient Profile -->
+
+      <div class="patient-banner">
+
+        <div class="avatar">
+
+          <i class="fa fa-user" aria-hidden="true"></i>
+
+        </div>
+
+        <div>
+
+          <strong>
+            {{ patient.first_name }}
+            {{ patient.last_name }}
+          </strong>
+
+          <span>{{ patient.patient_number }}</span>
+
+        </div>
+
+      </div>
+
+      <!-- =====================================
+           VIEW PATIENT
+      ====================================== -->
+
+      <ng-container
+        *ngIf="modalMode === 'view'; else editScreen">
+
+        <div class="detail-grid">
+
+          <div>
+
+            <span>First name</span>
+
+            <strong>{{ patient.first_name }}</strong>
+
+          </div>
+
+          <div>
+
+            <span>Last name</span>
+
+            <strong>{{ patient.last_name || '—' }}</strong>
+
+          </div>
+
+          <div>
+
+            <span>Date of birth</span>
+
+            <strong>
+              {{ patient.date_of_birth | date:'dd MMM yyyy' }}
+            </strong>
+
+          </div>
+
+          <div>
+
+            <span>Gender</span>
+
+            <strong>{{ patient.gender }}</strong>
+
+          </div>
+
+          <div>
+
+            <span>Phone number</span>
+
+            <strong>{{ patient.phone_number }}</strong>
+
+          </div>
+
+          <div>
+
+            <span>Email</span>
+
+            <strong>{{ patient.email || '—' }}</strong>
+
+          </div>
+
+          <div class="full">
+
+            <span>Address</span>
+
+            <strong>{{ patient.address || '—' }}</strong>
+
+          </div>
+
+          <div
+            class="full"
+            *ngIf="patient.created_at">
+
+            <span>Registered on</span>
+
+            <strong>
+              {{ patient.created_at | date:'dd MMM yyyy' }}
+            </strong>
+
+          </div>
+
+        </div>
+
+        <!-- View Modal Buttons -->
+
+        <div class="dialog-actions">
+
+          <button
+            type="button"
+            class="btn outline"
+            (click)="closeDialog()">
+
+            Close
+
+          </button>
+
+          <button
+            type="button"
+            class="btn outline"
+            (click)="startEdit()">
+
+            Edit Patient
+
+          </button>
+
+          <button
+            type="button"
+            class="btn primary"
+            (click)="bookAppointment(patient)">
+
+            Book Appointment
+
+          </button>
+
+        </div>
+
+      </ng-container>
+
+      <!-- =====================================
+           EDIT PATIENT
+      ====================================== -->
+
+      <ng-template #editScreen>
+
+        <form
+          [formGroup]="editForm"
+          (ngSubmit)="updatePatient()"
+          novalidate>
+
+          <div class="detail-grid form-grid">
+
+            <!-- First Name -->
+
+            <div class="field">
+
+              <label for="editFirstName">
+
+                First name *
+
+              </label>
+
+              <input
+                id="editFirstName"
+                formControlName="first_name"
+                maxlength="100"
+                [class.invalid]="fieldError('first_name')">
+
+              <small>
+                {{ fieldError('first_name') }}
+              </small>
+
+            </div>
+
+            <!-- Last Name -->
+
+            <div class="field">
+
+              <label for="editLastName">Last name</label>
+
+              <input
+                id="editLastName"
+                formControlName="last_name"
+                maxlength="100"
+                [class.invalid]="fieldError('last_name')">
+
+              <small>
+                {{ fieldError('last_name') }}
+              </small>
+
+            </div>
+
+            <!-- Date of Birth -->
+
+            <div class="field">
+
+              <label for="editDob">
+
+                Date of birth *
+
+              </label>
+
+              <input
+                id="editDob"
+                type="date"
+                formControlName="date_of_birth"
+                [attr.max]="maxDob"
+                [class.invalid]="fieldError('date_of_birth')">
+
+              <small>
+                {{ fieldError('date_of_birth') }}
+              </small>
+
+            </div>
+
+            <!-- Gender -->
+
+            <div class="field">
+
+              <label for="editGender">Gender *</label>
+
+              <select
+                id="editGender"
+                formControlName="gender"
+                [class.invalid]="fieldError('gender')">
+
+                <option value="">Select gender</option>
+
+                <option value="Male">Male</option>
+
+                <option value="Female">Female</option>
+
+                <option value="Other">Other</option>
+
+              </select>
+
+              <small>
+
+                {{ fieldError('gender') }}
+
+              </small>
+
+            </div>
+
+            <!-- Phone Number -->
+
+            <div class="field">
+
+              <label for="editPhone">
+
+                Phone number *
+
+              </label>
+
+              <input
+                id="editPhone"
+                type="tel"
+                inputmode="numeric"
+                maxlength="10"
+                formControlName="phone_number"
+                [class.invalid]="fieldError('phone_number')">
+
+              <small>
+
+                {{ fieldError('phone_number') }}
+
+              </small>
+
+            </div>
+
+            <!-- Email -->
+
+            <div class="field">
+
+              <label for="editEmail">Email</label>
+
+              <input
+                id="editEmail"
+                type="email"
+                maxlength="254"
+                formControlName="email"
+                [class.invalid]="fieldError('email')">
+
+              <small>
+
+                {{ fieldError('email') }}
+
+              </small>
+
+            </div>
+
+            <!-- Address -->
+
+            <div class="field full">
+
+              <label for="editAddress">Address</label>
+
+              <textarea
+                id="editAddress"
+                rows="3"
+                formControlName="address"
+                [class.invalid]="fieldError('address')">
+              </textarea>
+
+              <small>
+
+                {{ fieldError('address') }}
+
+              </small>
+
+            </div>
+
+          </div>
+
+          <!-- Edit Modal Buttons -->
+
+          <div class="dialog-actions">
+
+            <button
+              type="button"
+              class="btn outline"
+              (click)="cancelEdit()"
+              [disabled]="saving">
+
+              Cancel
+
+            </button>
+
+            <button
+              type="submit"
+              class="btn primary"
+              [disabled]="saving">
+
+              {{ saving ? 'Saving...' : 'Save Changes' }}
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </ng-template>
+
+    </ng-container>
+
+  </div>
+
+</dialog>
