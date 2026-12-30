@@ -20,7 +20,7 @@ export class LabTechnicianLayout {
     },
     {
       name: 'Test Orders',
-      icon: 'fa-clipboard-list',
+      icon: 'fa-list-alt',
       route: '/lab-technician/test-orders'
     },
     {

@@ -60,7 +60,7 @@ export class Dashboard implements OnInit {
     {
       title: 'Test Orders',
       description: 'View and process incoming orders',
-      icon: 'fa-clipboard-list',
+      icon: 'fa-list-alt',
       route: '/lab-technician/test-orders'
     },
     {
@@ -72,7 +72,7 @@ export class Dashboard implements OnInit {
     {
       title: 'Test Results',
       description: 'Manage and release test results',
-      icon: 'fa-file-medical',
+      icon: 'fa-file-text',
       route: '/lab-technician/test-results'
     }
   ];
