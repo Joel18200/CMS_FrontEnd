@@ -1,1 +1,61 @@
-<p>categories works!</p>
+<div class="categories-container">
+
+  <h2>Medicine Categories</h2>
+  <p>Manage your medicine categories here.</p>
+
+  <div class="category-form">
+    <h3>{{ editingId !== null ? 'Edit Category' : 'Add New Category' }}</h3>
+
+    <form (ngSubmit)="saveCategory()">
+
+      <input
+        type="text"
+        placeholder="Category Name"
+        [(ngModel)]="categoryName"
+        name="categoryName"
+        required
+      >
+
+      <button type="submit">
+        {{ editingId !== null ? 'Update Category' : 'Add Category' }}
+      </button>
+
+      @if (editingId !== null) {
+        <button type="button" (click)="resetForm()">Cancel</button>
+      }
+
+    </form>
+
+    <p>{{ message }}</p>
+  </div>
+
+  <h3>Category List</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Category Name</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (category of categories; track category.id) {
+        <tr>
+          <td>{{ category.id }}</td>
+          <td>{{ category.name }}</td>
+          <td>
+            <button type="button" (click)="editCategory(category)">Edit</button>
+            <button type="button" (click)="deleteCategory(category.id)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="3">No categories found.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+</div>

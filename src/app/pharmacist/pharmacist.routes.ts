@@ -8,6 +8,7 @@ import { Inventory } from './inventory/inventory';
 import { StockMovements } from './stock-movements/stock-movements';
 import { Prescriptions } from './prescriptions/prescriptions';
 import { MedicineBilling } from './medicine-billing/medicine-billing';
+import { MedicinePayments } from './medicine-payments/medicine-payments';
 import { authGuard,roleGuard } from '../core/guards/auth-guard';
 
 export const PHARMACIST_ROUTES: Routes = [
@@ -25,7 +26,8 @@ export const PHARMACIST_ROUTES: Routes = [
       { path: 'inventory', component: Inventory },
       { path: 'stock-movements', component: StockMovements },
       { path: 'prescriptions', component: Prescriptions },
-      { path: 'medicine-billing', component: MedicineBilling }
+      { path: 'medicine-billing', component: MedicineBilling },
+      { path: 'medicine-payments', component: MedicinePayments }
     ]
   }
 ];

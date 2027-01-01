@@ -37,8 +37,7 @@ export interface CreateStaff {
   first_name: string;
   last_name: string;
   email: string;
-  role: 'doctor' | 'receptionist' | 'pharmacist' | 'lab_technician';
-
+  role: 'admin' | 'doctor' | 'receptionist' | 'pharmacist' | 'lab_technician';
   specialization?: string;
   qualification?: string;
   registration_number?: string;

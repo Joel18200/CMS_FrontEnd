@@ -1,2 +1,62 @@
-<p>dashboard works!</p>
-<app-navbar></app-navbar>
+
+<div class="pharmacist-dashboard">
+
+  <h1>Welcome back, Pharmacist!</h1>
+  <p>Here's an overview of your pharmacy activities.</p>
+
+  <div class="stats-container">
+
+    <div class="stat-card">
+      <h3>Total Medicines</h3>
+      <h2>{{ totalMedicines }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <h3>Low Stock</h3>
+      <h2>{{ lowStock }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <h3>Out of Stock</h3>
+      <h2>{{ outOfStock }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <h3>Pending Payments</h3>
+      <h2>{{ pendingPayments }}</h2>
+    </div>
+
+  </div>
+
+    <div class="recent-movements">
+    <h2>Recent Stock Movements</h2>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Batch ID</th>
+            <th>Movement Type</th>
+            <th>Quantity Change</th>
+            <th>Date</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (movement of stockMovements.slice(0, 5); track movement.id) {
+            <tr>
+            <td>{{ movement.inventory_batch }}</td>
+            <td>{{ movement.movement_type }}</td>
+            <td>{{ movement.quantity_change }}</td>
+            <td>{{ movement.created_at | date:'dd-MM-yyyy' }}</td>
+            </tr>
+        } @empty {
+            <tr>
+            <td colspan="4">No stock movements available.</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+
+
+</div>

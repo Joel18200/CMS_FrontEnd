@@ -1,0 +1,96 @@
+
+.pharmacist-dashboard {
+  padding: 20px;
+}
+
+.pharmacist-dashboard h1 {
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.pharmacist-dashboard p {
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.stats-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.stat-card {
+  background: #fff;
+  padding: 22px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-left: 4px solid #2196f3;
+}
+
+.stat-card h3 {
+  font-size: 15px;
+  color: #666;
+  margin-bottom: 12px;
+}
+
+.stat-card h2 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0;
+}
+
+@media (max-width: 992px) {
+  .stats-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 576px) {
+  .stats-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+.recent-movements {
+  margin-top: 30px;
+  padding: 20px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.recent-movements h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.recent-movements table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.recent-movements th,
+.recent-movements td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.recent-movements th {
+  background: #f5f6fa;
+  font-weight: 600;
+}
+
+@media (max-width: 576px) {
+  .recent-movements {
+    overflow-x: auto;
+  }
+
+  .recent-movements table {
+    min-width: 550px;
+  }
+}
+

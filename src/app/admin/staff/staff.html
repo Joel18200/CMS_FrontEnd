@@ -33,7 +33,6 @@
   <section class="staff-card">
 
     <div class="search-section">
-
       <div class="search-box">
         <i class="fa fa-search"></i>
 
@@ -54,7 +53,6 @@
       <button class="search-btn" (click)="searchStaff()">
         Search
       </button>
-
     </div>
 
     <div class="table-heading">
@@ -95,7 +93,6 @@
     } @else {
 
       <div class="table-responsive">
-
         <table class="staff-table">
 
           <thead>
@@ -156,6 +153,7 @@
                 <td>
                   <div class="action-buttons">
 
+                    <!-- View -->
                     <button
                       class="icon-btn view-btn"
                       title="View details"
@@ -164,6 +162,7 @@
                       <i class="fa fa-eye"></i>
                     </button>
 
+                    <!-- Edit: non-admin accounts only -->
                     @if (member.role !== 'admin') {
 
                       <button
@@ -174,6 +173,11 @@
                         <i class="fa fa-pencil"></i>
                       </button>
 
+                    }
+
+                    <!-- Reset Password: all accounts except logged-in Admin -->
+                    @if (canResetPassword(member)) {
+
                       <button
                         class="icon-btn password-btn"
                         title="Reset password"
@@ -182,20 +186,21 @@
                         <i class="fa fa-key"></i>
                       </button>
 
-                      <button
-                        class="icon-btn"
-                        [class.activate-btn]="!member.is_active"
-                        [class.deactivate-btn]="member.is_active"
-                        [title]="member.is_active ? 'Deactivate' : 'Activate'"
-                        (click)="toggleStaffStatus(member)"
-                      >
-                        <i
-                          class="fa"
-                          [ngClass]="member.is_active ? 'fa-ban' : 'fa-check'"
-                        ></i>
-                      </button>
-
                     }
+
+                    <!-- Activate / Deactivate: all accounts -->
+                    <button
+                      class="icon-btn"
+                      [class.activate-btn]="!member.is_active"
+                      [class.deactivate-btn]="member.is_active"
+                      [title]="member.is_active ? 'Deactivate' : 'Activate'"
+                      (click)="toggleStaffStatus(member)"
+                    >
+                      <i
+                        class="fa"
+                        [ngClass]="member.is_active ? 'fa-ban' : 'fa-check'"
+                      ></i>
+                    </button>
 
                   </div>
                 </td>
@@ -207,7 +212,6 @@
           </tbody>
 
         </table>
-
       </div>
 
       <div class="table-footer">
@@ -232,6 +236,7 @@
       <div class="modal-header">
 
         <div>
+
           @if (modalType === 'add') {
             <h2>Add New Staff</h2>
             <p>Create a new clinic staff account.</p>
@@ -251,6 +256,7 @@
             <h2>Reset Password</h2>
             <p>Set a new password for this staff account.</p>
           }
+
         </div>
 
         <button class="close-btn" (click)="closeModal()">
@@ -284,6 +290,7 @@
                   (ngModelChange)="onRoleChange()"
                   required
                 >
+                  <option value="admin">Admin</option>
                   <option value="doctor">Doctor</option>
                   <option value="receptionist">Receptionist</option>
                   <option value="pharmacist">Pharmacist</option>
@@ -436,7 +443,6 @@
 
                 <div class="form-group">
                   <label>Working Start Time *</label>
-
                   <input
                     type="time"
                     name="scheduleStartTime"
@@ -447,7 +453,6 @@
 
                 <div class="form-group">
                   <label>Working End Time *</label>
-
                   <input
                     type="time"
                     name="scheduleEndTime"
@@ -458,14 +463,12 @@
 
                 <div class="form-group full-width">
                   <label>Schedule Effective From *</label>
-
                   <input
                     type="date"
                     name="scheduleEffectiveFrom"
                     [(ngModel)]="scheduleEffectiveFrom"
                     required
                   />
-
                   <small>
                     The doctor's weekly availability starts from this date.
                   </small>
@@ -500,149 +503,145 @@
 
         }
 
+
         <!-- EDIT STAFF -->
 
- 
-    @if (modalType === 'edit' && selectedStaff) {
+        @if (modalType === 'edit' && selectedStaff) {
 
-  <form #editForm="ngForm" (ngSubmit)="updateStaff()">
+          <form #editForm="ngForm" (ngSubmit)="updateStaff()">
 
-    <div class="form-grid">
+            <div class="form-grid">
 
-      <div class="form-group">
-        <label>Username</label>
-        <input [value]="selectedStaff.username" disabled />
-      </div>
+              <div class="form-group">
+                <label>Username</label>
+                <input [value]="selectedStaff.username" disabled />
+              </div>
 
-      <div class="form-group">
-        <label>First Name *</label>
-        <input
-          type="text"
-          name="edit_first_name"
-          [(ngModel)]="editData.first_name"
-          required
-        />
-      </div>
+              <div class="form-group">
+                <label>First Name *</label>
+                <input
+                  type="text"
+                  name="edit_first_name"
+                  [(ngModel)]="editData.first_name"
+                  required
+                />
+              </div>
 
-      <div class="form-group">
-        <label>Last Name *</label>
-        <input
-          type="text"
-          name="edit_last_name"
-          [(ngModel)]="editData.last_name"
-          required
-        />
-      </div>
+              <div class="form-group">
+                <label>Last Name *</label>
+                <input
+                  type="text"
+                  name="edit_last_name"
+                  [(ngModel)]="editData.last_name"
+                  required
+                />
+              </div>
 
-      <div class="form-group full-width">
-        <label>Email *</label>
-        <input
-          type="email"
-          name="edit_email"
-          [(ngModel)]="editData.email"
-          required
-        />
-      </div>
+              <div class="form-group full-width">
+                <label>Email *</label>
+                <input
+                  type="email"
+                  name="edit_email"
+                  [(ngModel)]="editData.email"
+                  required
+                />
+              </div>
 
-      @if (selectedStaff.role === 'doctor') {
+              @if (selectedStaff.role === 'doctor') {
 
-        <div class="form-divider full-width">
-          Doctor Weekly Availability
-        </div>
+                <div class="form-divider full-width">
+                  Doctor Weekly Availability
+                </div>
 
-        <div class="form-group full-width">
+                <div class="form-group full-width">
 
-          <label>Working Days *</label>
+                  <label>Working Days *</label>
 
-          <div class="working-days">
+                  <div class="working-days">
 
-            @for (day of weekDays; track day.value) {
+                    @for (day of weekDays; track day.value) {
+
+                      <button
+                        type="button"
+                        class="working-day-btn"
+                        [class.selected]="isEditWorkingDaySelected(day.value)"
+                        [attr.aria-pressed]="isEditWorkingDaySelected(day.value)"
+                        (click)="toggleEditWorkingDay(day.value)"
+                      >
+                        {{ day.label }}
+                      </button>
+
+                    }
+
+                  </div>
+
+                  <small>
+                    Select the doctor's working days.
+                  </small>
+
+                </div>
+
+                <div class="form-group">
+                  <label>Working Start Time *</label>
+                  <input
+                    type="time"
+                    name="editScheduleStartTime"
+                    [(ngModel)]="editScheduleStartTime"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label>Working End Time *</label>
+                  <input
+                    type="time"
+                    name="editScheduleEndTime"
+                    [(ngModel)]="editScheduleEndTime"
+                    required
+                  />
+                </div>
+
+                <div class="form-group full-width">
+                  <label>Schedule Effective From *</label>
+                  <input
+                    type="date"
+                    name="editScheduleEffectiveFrom"
+                    [(ngModel)]="editScheduleEffectiveFrom"
+                    required
+                  />
+                  <small>
+                    Changes will apply from this date.
+                  </small>
+                </div>
+
+              }
+
+            </div>
+
+            <div class="modal-actions">
 
               <button
                 type="button"
-                class="working-day-btn"
-                [class.selected]="isEditWorkingDaySelected(day.value)"
-                [attr.aria-pressed]="isEditWorkingDaySelected(day.value)"
-                (click)="toggleEditWorkingDay(day.value)"
+                class="cancel-btn"
+                (click)="closeModal()"
+                [disabled]="saving"
               >
-                {{ day.label }}
+                Cancel
               </button>
 
-            }
+              <button
+                type="submit"
+                class="primary-btn"
+                [disabled]="saving || editForm.invalid"
+              >
+                {{ saving ? 'Saving...' : 'Save Changes' }}
+              </button>
 
-          </div>
+            </div>
 
-          <small>
-            Select the doctor's working days.
-          </small>
+          </form>
 
-        </div>
-
-        <div class="form-group">
-          <label>Working Start Time *</label>
-
-          <input
-            type="time"
-            name="editScheduleStartTime"
-            [(ngModel)]="editScheduleStartTime"
-            required
-          />
-        </div>
-
-        <div class="form-group">
-          <label>Working End Time *</label>
-
-          <input
-            type="time"
-            name="editScheduleEndTime"
-            [(ngModel)]="editScheduleEndTime"
-            required
-          />
-        </div>
-
-        <div class="form-group full-width">
-          <label>Schedule Effective From *</label>
-
-          <input
-            type="date"
-            name="editScheduleEffectiveFrom"
-            [(ngModel)]="editScheduleEffectiveFrom"
-            required
-          />
-
-          <small>
-            Changes will apply from this date.
-          </small>
-        </div>
-
-      }
-
-    </div>
-
-    <div class="modal-actions">
-
-      <button
-        type="button"
-        class="cancel-btn"
-        (click)="closeModal()"
-        [disabled]="saving"
-      >
-        Cancel
-      </button>
-
-      <button
-        type="submit"
-        class="primary-btn"
-        [disabled]="saving || editForm.invalid"
-      >
-        {{ saving ? 'Saving...' : 'Save Changes' }}
-      </button>
-
-    </div>
-
-  </form>
-
-}
+        }
 
 
         <!-- VIEW STAFF -->
@@ -719,6 +718,7 @@
 
         }
 
+
         <!-- RESET PASSWORD -->
 
         @if (modalType === 'reset' && selectedStaff) {
@@ -736,7 +736,6 @@
 
             <div class="form-group">
               <label>New Password *</label>
-
               <input
                 type="password"
                 name="new_password"
@@ -747,7 +746,6 @@
 
             <div class="form-group">
               <label>Confirm New Password *</label>
-
               <input
                 type="password"
                 name="confirm_password"

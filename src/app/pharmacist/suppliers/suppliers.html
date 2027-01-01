@@ -1,1 +1,80 @@
-<p>suppliers works!</p>
+<div class="suppliers-container">
+
+  <h2>Supplier Management</h2>
+  <p>Manage your medicine suppliers here.</p>
+
+  <div class="supplier-form">
+    <h3>{{ editingId !== null ? 'Edit Supplier' : 'Add New Supplier' }}</h3>
+
+    <form (ngSubmit)="saveSupplier()">
+
+      <input
+        type="text"
+        placeholder="Supplier Name"
+        [(ngModel)]="newSupplier.name"
+        name="name"
+        required
+      >
+
+      <input
+        type="text"
+        placeholder="Phone Number"
+        [(ngModel)]="newSupplier.phone_number"
+        name="phone_number"
+        required
+      >
+
+      <input
+        type="email"
+        placeholder="Email"
+        [(ngModel)]="newSupplier.email"
+        name="email"
+      >
+
+      <button type="submit">
+        {{ editingId !== null ? 'Update Supplier' : 'Add Supplier' }}
+      </button>
+
+      @if (editingId !== null) {
+        <button type="button" (click)="resetForm()">Cancel</button>
+      }
+
+    </form>
+
+    <p>{{ message }}</p>
+  </div>
+
+  <h3>Supplier List</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Email</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (supplier of suppliers; track supplier.id) {
+        <tr>
+          <td>{{ supplier.id }}</td>
+          <td>{{ supplier.name }}</td>
+          <td>{{ supplier.phone_number }}</td>
+          <td>{{ supplier.email || '-' }}</td>
+          <td>
+            <button type="button" (click)="editSupplier(supplier)">Edit</button>
+            <button type="button" (click)="deleteSupplier(supplier.id)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">No suppliers found.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+</div>

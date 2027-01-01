@@ -1,0 +1,73 @@
+.categories-container {
+  padding: 20px;
+}
+
+.categories-container h2 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.categories-container p {
+  color: #777;
+}
+
+.category-form {
+  background: white;
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.category-form form {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.category-form input {
+  padding: 11px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  flex: 1;
+  min-width: 180px;
+}
+
+button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 5px;
+  background: #2196f3;
+  color: white;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+th {
+  background: #f5f6fa;
+}
+
+td button {
+  margin-right: 8px;
+}
+
+@media (max-width: 576px) {
+  .categories-container {
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 450px;
+  }
+}

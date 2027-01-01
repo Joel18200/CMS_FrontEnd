@@ -2,7 +2,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
+import { Auth } from '../../core/services/auth';
 import { Admin } from '../services/admin';
 
 import {
@@ -20,7 +20,7 @@ import {
   styleUrl: './staff.scss',
 })
 export class Staff implements OnInit {
-
+  currentUserId: number | null = null;
   staffList: StaffMember[] = [];
 
   searchTerm = '';
@@ -67,9 +67,13 @@ export class Staff implements OnInit {
   editScheduleEndTime = '17:00';
   editScheduleEffectiveFrom = this.getTodayDate();
 
-  constructor(private adminService: Admin) {}
+  constructor(
+  private adminService: Admin,
+  private authService: Auth
+) {}
 
   ngOnInit(): void {
+    this.currentUserId = this.authService.getCurrentUser()?.id ?? null;
     this.loadStaff();
   }
 
@@ -122,6 +126,10 @@ export class Staff implements OnInit {
 
   searchStaff(): void {
     this.loadStaff(this.searchTerm.trim());
+  }
+
+  canResetPassword(member: StaffMember): boolean {
+  return member.role !== 'admin' || member.id !== this.currentUserId;
   }
 
   clearSearch(): void {
@@ -198,10 +206,12 @@ export class Staff implements OnInit {
     this.modalType = 'edit';
   }
 
+
   openResetModal(member: StaffMember): void {
 
-    if (member.role === 'admin') {
-      this.showError('Admin passwords cannot be reset here.');
+    // Prevent an Admin from resetting their own password.
+    if (member.role === 'admin' && member.id === this.currentUserId) {
+      this.showError('You cannot reset your own Admin password here.');
       return;
     }
 
@@ -461,11 +471,6 @@ export class Staff implements OnInit {
   }
 
   toggleStaffStatus(member: StaffMember): void {
-
-    if (member.role === 'admin') {
-      this.showError('Admin accounts cannot be modified here.');
-      return;
-    }
 
     const action = member.is_active ? 'deactivate' : 'activate';
 

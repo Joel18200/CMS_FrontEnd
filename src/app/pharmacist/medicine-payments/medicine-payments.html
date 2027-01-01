@@ -1,0 +1,387 @@
+
+<div class="payments-container">
+
+  <h2>Medicine Payments</h2>
+
+  <p class="subtitle">
+    View prescription totals, collect partial payments and track payment history.
+  </p>
+
+  <section class="collection-card">
+
+    <h3>Collect Medicine Payment</h3>
+
+    <label for="prescription">
+      Select prescription
+    </label>
+
+    <select
+      id="prescription"
+      [(ngModel)]="selectedPrescriptionId"
+      (ngModelChange)="onPrescriptionChange()"
+    >
+
+      <option [ngValue]="null">
+        Choose prescription
+      </option>
+
+      @for (prescription of prescriptions; track prescription.id) {
+
+        <option [ngValue]="prescription.id">
+
+          Prescription #{{ prescription.id }}
+          — {{ prescription.patient_name }}
+
+        </option>
+
+      }
+
+    </select>
+
+    @if (previewLoading) {
+
+      <p class="info-message">
+        Calculating available medicine total...
+      </p>
+
+    }
+
+    @if (preview) {
+
+      <div class="summary-grid">
+
+        <div>
+          <span>Remaining medicine value</span>
+
+          <strong>
+            {{ preview.estimated_remaining_total | currency:'INR' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Total received so far</span>
+
+          <strong>
+            {{ preview.total_received | currency:'INR' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Unused paid balance</span>
+
+          <strong>
+            {{ preview.unused_paid_balance | currency:'INR' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Maximum additional payment</span>
+
+          <strong>
+            {{ preview.maximum_additional_payment | currency:'INR' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <h4>Available medicines</h4>
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Medicine</th>
+              <th>Available quantity</th>
+              <th>Unit price</th>
+              <th>Total</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (item of preview.items; track $index) {
+
+              <tr>
+
+                <td>{{ item.medicine }}</td>
+
+                <td>
+                  {{ item.quantity_available_to_dispense }}
+                </td>
+
+                <td>
+                  {{ item.unit_price | currency:'INR' }}
+                </td>
+
+                <td>
+                  {{ item.line_total | currency:'INR' }}
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="4">
+                  No remaining medicine stock available.
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      @if (preview.shortages?.length) {
+
+        <div class="stock-warning">
+
+          <strong>Stock shortage</strong>
+
+          @for (item of preview.shortages; track $index) {
+
+            <p>
+
+              {{ item.medicine }}:
+              {{ item.remaining_quantity }} still required.
+
+              Available stock is insufficient.
+
+            </p>
+
+          }
+
+        </div>
+
+      }
+
+      <div class="payment-form">
+
+        <div>
+
+          <label for="amount">
+            Amount received (₹)
+          </label>
+
+          <input
+            id="amount"
+            type="number"
+            min="0.01"
+            step="0.01"
+            [max]="preview.maximum_additional_payment"
+            [(ngModel)]="amountReceived"
+            placeholder="Enter amount received"
+          />
+
+        </div>
+
+        <div>
+
+          <label for="method">
+            Payment method
+          </label>
+
+          <select
+            id="method"
+            [(ngModel)]="paymentMethod"
+          >
+
+            <option value="CASH">Cash</option>
+            <option value="CARD">Card</option>
+            <option value="UPI">UPI</option>
+            <option value="ONLINE">Online</option>
+
+          </select>
+
+        </div>
+
+        <div>
+
+          <label for="reference">
+            Transaction reference (optional)
+          </label>
+
+          <input
+            id="reference"
+            [(ngModel)]="transactionReference"
+            placeholder="Transaction ID / reference"
+          />
+
+        </div>
+
+        <button
+          (click)="recordPayment()"
+          [disabled]="saving || preview.maximum_additional_payment <= 0"
+        >
+
+          {{ saving ? 'Recording...' : 'Record Amount Received' }}
+
+        </button>
+
+      </div>
+
+      <p class="hint">
+
+        Only medicines whose value fits within the paid balance
+        will be dispensed.
+
+        Any unpaid quantity remains pending.
+
+      </p>
+
+    }
+
+  </section>
+
+  @if (errorMessage) {
+
+    <p class="error-message">
+      {{ errorMessage }}
+    </p>
+
+  }
+
+  @if (successMessage) {
+
+    <p class="success-message">
+      {{ successMessage }}
+    </p>
+
+  }
+
+  <h3>Payment History</h3>
+
+  <div class="filter-section">
+
+    <input
+      type="text"
+      [(ngModel)]="searchText"
+      (ngModelChange)="filterPayments()"
+      placeholder="Search payment or prescription ID"
+    />
+
+    <select
+      [(ngModel)]="selectedStatus"
+      (ngModelChange)="filterPayments()"
+    >
+
+      <option value="ALL">All Payments</option>
+      <option value="SUCCESSFUL">Successful</option>
+      <option value="PENDING">Pending</option>
+      <option value="FAILED">Failed</option>
+
+    </select>
+
+    <button (click)="loadPayments()">
+      Refresh
+    </button>
+
+  </div>
+
+  @if (loading) {
+
+    <p class="info-message">
+      Loading payments...
+    </p>
+
+  }
+
+  @if (!loading) {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>Payment ID</th>
+            <th>Prescription ID</th>
+            <th>Total Received</th>
+            <th>Method</th>
+            <th>Reference</th>
+            <th>Last Payment Date</th>
+            <th>Status</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @for (payment of filteredPayments; track payment.id) {
+
+            <tr>
+
+              <td>{{ payment.id }}</td>
+
+              <td>{{ payment.prescription }}</td>
+
+              <td>
+                {{ payment.amount | currency:'INR' }}
+              </td>
+
+              <td>{{ payment.payment_method }}</td>
+
+              <td>
+                {{ payment.transaction_reference || '-' }}
+              </td>
+
+              <td>
+                {{
+                  payment.paid_at
+                    ? (payment.paid_at | date:'medium')
+                    : '-'
+                }}
+              </td>
+
+              <td>
+
+                <span
+                  class="status"
+                  [class.success]="payment.payment_status === 'SUCCESSFUL'"
+                >
+
+                  {{ payment.payment_status }}
+
+                </span>
+
+              </td>
+
+            </tr>
+
+          } @empty {
+
+            <tr>
+
+              <td colspan="7" class="empty-message">
+                No payment records found.
+              </td>
+
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <p class="record-count">
+
+      Total records: {{ filteredPayments.length }}
+
+    </p>
+
+  }
+
+</div>

@@ -1,0 +1,91 @@
+.prescriptions-container {
+  padding: 20px;
+}
+
+.search-box {
+  width: 100%;
+  max-width: 450px;
+  padding: 12px;
+  margin: 20px 0;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  margin-bottom: 20px;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+th {
+  background: #f5f6fa;
+}
+
+button {
+  padding: 9px 15px;
+  margin: 8px 8px 8px 0;
+  border: none;
+  border-radius: 5px;
+  background: #2196f3;
+  color: white;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.details-section,
+.result-section {
+  background: white;
+  padding: 20px;
+  margin-top: 25px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.close-btn {
+  background: #777;
+}
+
+.message {
+  margin-top: 15px;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .prescriptions-container {
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 750px;
+  }
+}
+.dispensed-success {
+  color: #047857;
+  font-weight: 700;
+}
+
+.remaining-warning {
+  color: #d97706;
+  font-weight: 700;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.result-section h4 {
+  margin-top: 22px;
+  margin-bottom: 12px;
+}

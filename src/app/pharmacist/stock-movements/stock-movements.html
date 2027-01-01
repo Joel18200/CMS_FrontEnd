@@ -1,1 +1,60 @@
-<p>stock-movements works!</p>
+<div class="movements-container">
+
+  <h2>Stock Movements</h2>
+  <p>View and track all inventory stock transactions.</p>
+
+  <div class="filters">
+
+    <input
+      type="text"
+      placeholder="Search by batch or movement ID"
+      [(ngModel)]="searchText"
+      (ngModelChange)="filterMovements()"
+    >
+
+    <select
+      [(ngModel)]="selectedType"
+      (ngModelChange)="filterMovements()"
+    >
+      <option value="ALL">All Movements</option>
+      <option value="STOCK_RECEIVED">Stock Received</option>
+      <option value="DISPENSED">Dispensed</option>
+      <option value="RETURNED">Returned</option>
+      <option value="DAMAGED">Damaged</option>
+      <option value="EXPIRED">Expired</option>
+      <option value="ADJUSTED">Adjusted</option>
+    </select>
+
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Batch ID</th>
+        <th>Movement Type</th>
+        <th>Quantity Change</th>
+        <th>Performed By</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (movement of filteredMovements; track movement.id) {
+        <tr>
+          <td>{{ movement.id }}</td>
+          <td>{{ movement.inventory_batch }}</td>
+          <td>{{ movement.movement_type }}</td>
+          <td>{{ movement.quantity_change }}</td>
+          <td>{{ movement.performed_by }}</td>
+          <td>{{ movement.created_at | date:'medium' }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">No stock movements found.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+</div>
