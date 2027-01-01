@@ -1,4 +1,17 @@
-# CmsFrontend
+# Clinic Management System Frontend
+
+Angular frontend for the Clinic Management System, scaffolded with Angular CLI 20.3.10.
+
+## Install and run
+
+With a Node.js version supported by Angular 20:
+
+```bash
+npm install
+npx ng serve
+```
+
+Open http://localhost:4200. Run `npx ng build` to produce build artifacts. Backend connectivity may require separately configured API services.
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.10.
 
